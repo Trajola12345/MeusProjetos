@@ -216,3 +216,35 @@ public class ThemeIdTests
         Assert.Equal("zen-3", ThemeIds.FromName("Zen", new[] { "zen", "zen-2" }));
     }
 }
+
+public class TolerantUpdateTests
+{
+    [Fact]
+    public void Version_comes_from_installer_name_and_sha_from_github_digest()
+    {
+        // Caso real: tag sem hífen e com número diferente, notas sem SHA.
+        const string json = """
+        [{"tag_name":"atmospherev0.4.1","draft":false,"prerelease":false,"name":"atmosphereV0.4.1","body":"","html_url":"p",
+          "assets":[{"name":"Atmosphere-Setup-0.3.2.exe","browser_download_url":"u",
+                     "digest":"sha256:670e3a9434fa5807f8f9935d9bc3e9a21f58a6c9d69b2cb87443ab699effc72a"}]}]
+        """;
+        var u = UpdateParser.Newest(json, new Version(0, 3, 1))!;
+        Assert.Equal(new Version(0, 3, 2), u.Version);
+        Assert.Equal("670e3a9434fa5807f8f9935d9bc3e9a21f58a6c9d69b2cb87443ab699effc72a", u.Sha256);
+        Assert.Null(UpdateParser.Newest(json, new Version(0, 3, 2))); // depois de instalar, não oferece de novo
+    }
+
+    [Theory]
+    [InlineData("atmosphere-v0.5.0")]
+    [InlineData("atmospherev0.5.0")]
+    [InlineData("v0.5.0")]
+    [InlineData("0.5.0")]
+    public void Tag_variants_work_when_installer_has_no_version(string tag)
+    {
+        var json = $$"""
+        [{"tag_name":"{{tag}}","draft":false,"prerelease":false,"name":"x","body":"SHA256: {{new string('a', 64)}}","html_url":"p",
+          "assets":[{"name":"Atmosphere-Setup.exe","browser_download_url":"u"}]}]
+        """;
+        Assert.Equal(new Version(0, 5, 0), UpdateParser.Newest(json, new Version(0, 3, 1))!.Version);
+    }
+}
