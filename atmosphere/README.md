@@ -4,13 +4,13 @@ Camada de ambientação para o Windows 11. Você escolhe um ambiente e o Atmosph
 parede, modo claro/escuro, cor de destaque e transparência. Ele guarda o estado original e pode
 desfazer tudo com um clique.
 
-**Versão atual: 0.3.0 (instalador, atualização automática, agenda, atalhos, editor de temas).** Arquitetura, limitações e próximas fases estão em
+**Versão atual: 0.3.1 (instalador, atualização automática, agenda, atalhos, editor de temas).** Arquitetura, limitações e próximas fases estão em
 [docs/ARQUITETURA.md](docs/ARQUITETURA.md). O formato de tema está em
 [docs/FORMATO-DE-TEMA.md](docs/FORMATO-DE-TEMA.md).
 
 ## Novidades da v0.3
 
-- **Instalador** `Atmosphere-Setup-0.3.0.exe`: instala só para o seu usuário (sem administrador), cria atalho no
+- **Instalador** `Atmosphere-Setup-0.3.1.exe`: instala só para o seu usuário (sem administrador), cria atalho no
   menu Iniciar (e, se quiser, na área de trabalho) e aparece em *Configurações → Aplicativos instalados*.
   **Desinstalar devolve o Windows ao padrão original** antes de remover o app, e pergunta se quer apagar seus dados.
 - **Atualização automática**: o app consulta uma vez por dia os releases públicos do projeto no GitHub. Quando houver
@@ -58,7 +58,7 @@ desfazer tudo com um clique.
 ## Opção A: instalar (recomendado)
 
 1. Feche a versão antiga, se estiver aberta (menu do ícone na bandeja → *Sair*).
-2. Execute `Atmosphere-Setup-0.3.0.exe`. Como o instalador não tem assinatura digital, o SmartScreen pode avisar
+2. Execute `Atmosphere-Setup-0.3.1.exe`. Como o instalador não tem assinatura digital, o SmartScreen pode avisar
    "O Windows protegeu o computador": clique em **Mais informações → Executar assim mesmo**.
 3. Avance, marque se quer atalho na área de trabalho e conclua. O app abre no final.
 
@@ -105,7 +105,7 @@ dotnet publish src/Atmosphere.App -c Release -r win-x64 --self-contained true `
 Gerar o instalador (precisa do [NSIS 3](https://nsis.sourceforge.io)):
 
 ```powershell
-makensis -DVERSION=0.3.0 -DSRCDIR=..\publish -DOUTFILE=Atmosphere-Setup-0.3.0.exe installer\atmosphere.nsi
+makensis -DVERSION=0.3.1 -DSRCDIR=..\publish -DOUTFILE=Atmosphere-Setup-0.3.1.exe installer\atmosphere.nsi
 ```
 
 Para a atualização automática encontrar uma versão nova, publique um release no GitHub com a tag
@@ -155,7 +155,7 @@ Faça antes um print de **Configurações → Personalização → Cores** e da 
 
 ### Testes da v0.3
 
-22. **Instalar.** Feche a versão .zip e rode o `Atmosphere-Setup-0.3.0.exe`. Confira o atalho no menu Iniciar,
+22. **Instalar.** Feche a versão .zip e rode o `Atmosphere-Setup-0.3.1.exe`. Confira o atalho no menu Iniciar,
     o app em *Aplicativos instalados* e que seus temas/backup continuam lá.
 23. **Boas-vindas.** Em *Configurações → Ver a tela de boas-vindas de novo*, escolha um ambiente pela tela.
 24. **Atalhos.** Com a janela fechada (só na bandeja), use Ctrl+Alt+Page Down duas vezes, Ctrl+Alt+S e Ctrl+Alt+P.
