@@ -69,5 +69,9 @@
       "name": "Parisian café",
       "description": "Marble table, steaming coffee and a croissant, with a Paris street through the window. Pleasant bustle in the background."
     }
+  },
+  "animation": {
+    "effect": "dust",
+    "intensity": 0.25
   }
 }

@@ -68,5 +68,9 @@
       "name": "Under the sea",
       "description": "Sunbeams through the water, colorful corals and schools of fish. Calm and blue."
     }
+  },
+  "animation": {
+    "effect": "bubbles",
+    "intensity": 0.6
   }
 }

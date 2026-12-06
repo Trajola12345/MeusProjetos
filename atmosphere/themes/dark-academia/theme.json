@@ -70,5 +70,9 @@
       "name": "Dark Academia — Library",
       "description": "Wooden shelves, old books and warm lamplight. Elegant, sober and welcoming."
     }
+  },
+  "animation": {
+    "effect": "dust",
+    "intensity": 0.4
   }
 }

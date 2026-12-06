@@ -69,5 +69,9 @@
       "name": "Snowy mountain",
       "description": "Snow-capped peaks, pine trees and slowly falling flakes. Bright, cold and quiet."
     }
+  },
+  "animation": {
+    "effect": "snow",
+    "intensity": 0.6
   }
 }

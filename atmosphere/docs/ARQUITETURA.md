@@ -202,3 +202,21 @@ arquivo grande, não repete, ~1–3% de CPU por som. `tools/SoundPreview` grava 
   português → inglês; texto sem tradução aparece em português. Mensagens do Core são traduzidas na exibição.
   Temas trazem `i18n.en` no theme.json. Os testes de `LocalizationTests` falham se algum texto ficar sem tradução.
   A troca de idioma vale ao reiniciar o app.
+
+## 14. Animados, lo-fi, rádio e nova aba (v0.6)
+
+- **Papel de parede animado**: `Core/Animation/ParticleSystem.cs` simula os efeitos (testável, sem desenho);
+  `App/Services/AnimatedWallpaper.cs` desenha em uma janela WPF colocada atrás dos ícones por
+  `Windows/DesktopLayer.cs`. Não existe API pública para isso: usamos a mensagem 0x052C do Progman (mesma técnica do
+  Wallpaper Engine e do Lively), com suporte ao layout do Windows 11 24H2. Nada é gravado no sistema; o papel de
+  parede real continua sendo a imagem estática. Pausa via SHQueryUserNotificationState (API oficial), janela
+  maximizada e bateria. Se a camada não for encontrada, fica só a imagem estática.
+- **Lo-fi**: `Core/Audio/LofiSound.cs`, composição por regras (progressões de acordes de jazz, pentatônica, swing),
+  ~4% de um núcleo.
+- **Rádio**: `Windows/Audio/RadioPlayer.cs` com Media Foundation (NAudio.MediaFoundationReader); `Core/Radio/RadioUrl.cs`
+  só aceita http/https e resolve .pls/.m3u. HLS (.m3u8) ainda não.
+- **Nova aba**: `Windows/Integrations/BrowserNewTab.cs` gera uma extensão MV3 com `chrome_url_overrides.newtab`.
+  A página lê `state.json` do disco a cada 2 s, então muda sem reiniciar. Testado: recarregar a extensão de tema por
+  `chrome.management.setEnabled` NÃO relê o tema do disco, e a política BrowserThemeColor exigiria administrador
+  (HKCU\Software\Policies é protegido) e deixaria o navegador como "gerenciado"; por isso as cores das abas seguem
+  mudando ao reiniciar.

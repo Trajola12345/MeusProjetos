@@ -140,7 +140,7 @@
  "s0139": "Copiar endereço",
  "s0140": "3. Copie a pasta do tema:",
  "s0141": "Copiar pasta",
- "s0142": "Pronto: o 'Atmosphere' aparece na lista de extensões. Feche e abra o navegador para ver as cores. Daqui em diante, cada troca de ambiente atualiza o tema sozinha.",
+ "s0142": "Pronto: as extensões 'Atmosphere' aparecem na lista. Feche e abra o navegador uma vez. Daqui em diante, cada troca de ambiente atualiza a nova aba na hora, e as cores das abas na próxima vez que o navegador abrir.",
  "s0143": "E os outros aplicativos?",
  "s0144": "• Explorador de Arquivos, Bloco de Notas, Configurações, Teams e a maioria dos apps modernos seguem o modo claro/escuro e a cor de destaque do Windows, que o Atmosphere já aplica.\n• Discord e Spotify não oferecem nenhum mecanismo oficial de tema; modificá-los exige clientes alterados que violam os termos de uso, por isso ficam de fora.\n• Novos aplicativos podem ser adicionados como integrações (veja docs/ARQUITETURA.md).",
  "s0145": "Agenda",
@@ -155,5 +155,17 @@
  "s0154": "Ativar atalhos globais",
  "s0155": "  · em uso por outro programa",
  "s0156": "Idioma",
- "s0157": "Reinicie o Atmosphere para trocar o idioma."
+ "s0157": "Reinicie o Atmosphere para trocar o idioma.",
+ "s0158": "5. Recomendado: para a nova aba mostrar o ambiente e mudar na hora, clique de novo em carregar e use esta outra pasta:",
+ "s0159": "Se o navegador perguntar se você quer manter a nova página da nova aba, escolha Manter. As cores das abas e da barra só mudam quando o navegador é reiniciado: o Chrome e o Edge não deixam nenhum programa trocar o tema com o navegador aberto.",
+ "s0160": "Rádio online",
+ "s0161": "Cole o endereço do stream da rádio (MP3 ou AAC, ou um arquivo .pls/.m3u). Muitas rádios mostram esse link no site, em \"ouvir no player\" ou \"link do stream\". A rádio toca junto com os sons acima.",
+ "s0162": "Endereço inválido. Use um link que comece com http:// ou https://.",
+ "s0163": "Recentes",
+ "s0164": "Remover",
+ "s0165": "Papel de parede animado",
+ "s0166": "Chuva, neve, estrelas, vaga-lumes e outros efeitos por cima da imagem do ambiente. Pausa sozinho com jogos, vídeos em tela cheia e janelas maximizadas.",
+ "s0167": "Pausar a animação quando estiver na bateria",
+ "s0168": "Economiza bateria no notebook. A imagem do ambiente continua.",
+ "s0169": "Animação"
 }

@@ -69,5 +69,9 @@
       "name": "Zen temple",
       "description": "A red gate, the rising sun, cherry branches and raked sand. Peace and focus."
     }
+  },
+  "animation": {
+    "effect": "petals",
+    "intensity": 0.65
   }
 }

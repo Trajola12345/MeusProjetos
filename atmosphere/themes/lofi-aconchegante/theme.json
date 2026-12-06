@@ -38,12 +38,12 @@
   "audio": {
     "ambience": [
       {
-        "sound": "rain",
-        "volume": 0.3
+        "sound": "lofi",
+        "volume": 0.55
       },
       {
-        "sound": "brown-noise",
-        "volume": 0.15
+        "sound": "rain",
+        "volume": 0.25
       }
     ]
   },
@@ -69,5 +69,9 @@
       "name": "Cozy lo-fi",
       "description": "A dim room, a desk lamp, a little plant and the purple city through the window. Calm study vibes."
     }
+  },
+  "animation": {
+    "effect": "rain",
+    "intensity": 0.3
   }
 }

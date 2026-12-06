@@ -69,5 +69,9 @@
       "name": "Cabin in the storm",
       "description": "Lightning in the sky, wind bending the pines and a warm cabin with the fireplace lit."
     }
+  },
+  "animation": {
+    "effect": "storm",
+    "intensity": 0.85
   }
 }

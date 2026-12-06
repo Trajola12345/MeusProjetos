@@ -68,5 +68,9 @@
       "name": "Space station",
       "description": "In orbit: solar panels, the blue curve of Earth and the calm hum of the ship."
     }
+  },
+  "animation": {
+    "effect": "stars",
+    "intensity": 0.7
   }
 }

@@ -73,5 +73,10 @@
       "name": "Japanese forest",
       "description": "Tall bamboo with filtered light, a stone path and a stone lantern. Green and peaceful."
     }
+  },
+  "animation": {
+    "effect": "fireflies",
+    "intensity": 0.8,
+    "color": "#EEFF9A"
   }
 }

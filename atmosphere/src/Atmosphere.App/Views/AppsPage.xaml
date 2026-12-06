@@ -63,6 +63,14 @@
                                                 <Button Style="{StaticResource GhostButton}" Content="{l:T s0141}" Command="{Binding CopyFolderCommand}" Margin="8,0,0,0" />
                                             </StackPanel>
                                             <TextBlock TextWrapping="Wrap" Margin="0,12,0,0" Text="{Binding GuideLoad, StringFormat='4. {0}'}" />
+                                            <TextBlock TextWrapping="Wrap" Margin="0,12,0,6" Text="{l:T s0158}" />
+                                            <StackPanel Orientation="Horizontal">
+                                                <Border Padding="10,4" CornerRadius="6" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="1">
+                                                    <TextBox Text="{Binding NewTabFolder, Mode=OneWay}" IsReadOnly="True" BorderThickness="0" Background="Transparent" Foreground="{DynamicResource TextBrush}" FontFamily="Consolas" />
+                                                </Border>
+                                                <Button Style="{StaticResource GhostButton}" Content="{l:T s0141}" Command="{Binding CopyNewTabFolderCommand}" Margin="8,0,0,0" />
+                                            </StackPanel>
+                                            <TextBlock TextWrapping="Wrap" Margin="0,8,0,0" Foreground="{DynamicResource MutedBrush}" FontSize="12" Text="{l:T s0159}" />
                                             <TextBlock TextWrapping="Wrap" Margin="0,12,0,0" Foreground="{DynamicResource MutedBrush}" FontSize="12"
                                                        Text="{l:T s0142}" />
                                         </StackPanel>

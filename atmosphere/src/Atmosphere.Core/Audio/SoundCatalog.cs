@@ -21,6 +21,7 @@ public static class SoundCatalog
         new("train", "Trem nos trilhos", "Lugares", () => new TrainSound(22)),
         new("city", "Cidade ao longe", "Lugares", () => new CitySound(23)),
         new("bubbles", "Debaixo d'água", "Água", () => new BubblesSound(24)),
+        new("lofi", "Lo-fi para estudar", "Música", () => new LofiSound(25)),
     };
 
     public static SoundDefinition? Find(string id) =>

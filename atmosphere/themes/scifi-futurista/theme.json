@@ -70,5 +70,10 @@
       "name": "Sci-Fi — Futuristic",
       "description": "Deep space, a planet horizon and a glowing grid. Modern, dark and high-tech."
     }
+  },
+  "animation": {
+    "effect": "stars",
+    "intensity": 0.5,
+    "color": "#9FE8FF"
   }
 }

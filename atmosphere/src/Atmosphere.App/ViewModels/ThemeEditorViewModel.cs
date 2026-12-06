@@ -93,6 +93,8 @@ public sealed class ThemeEditorViewModel : ObservableObject
         _mode = ModeOptions.FirstOrDefault(f => string.Equals(f.Value, m.Windows?.Mode, StringComparison.OrdinalIgnoreCase)) ?? ModeOptions[0];
         _office = OfficeOptions.FirstOrDefault(f => f.Value == (m.Apps?.Office?.Theme ?? "")) ?? OfficeOptions[0];
         _vscode = m.Apps?.Vscode?.ColorTheme ?? "";
+        var anim = Atmosphere.Core.Animation.ThemeAnimation.From(m);
+        _animation = AnimationOptions.FirstOrDefault(a => a.Value == Atmosphere.Core.Animation.ThemeAnimation.Id(anim.Effect)) ?? AnimationOptions[0];
         _browsers = m.Apps?.Browsers?.Enabled ?? true;
         _accentOnTaskbar = m.Windows?.AccentOnStartAndTaskbar ?? true;
         _accentOnTitleBars = m.Windows?.AccentOnTitleBars ?? true;
@@ -154,6 +156,15 @@ public sealed class ThemeEditorViewModel : ObservableObject
     public ImageSource? Preview { get => _preview; private set => Set(ref _preview, value); }
     public string ImageLabel => _imagePath == null ? Loc.T("Nenhuma imagem (o papel de parede atual será mantido)") : Path.GetFileName(_imagePath);
     public Choice Fit { get => _fit; set { if (value != null) Set(ref _fit, value); } }
+    public static IReadOnlyList<Choice> AnimationOptions { get; } = new Choice[]
+    {
+        new("none", Loc.T("Sem animação")), new("rain", Loc.T("Chuva")), new("storm", Loc.T("Tempestade com relâmpagos")),
+        new("snow", Loc.T("Neve")), new("stars", Loc.T("Estrelas")), new("fireflies", Loc.T("Vaga-lumes")), new("bubbles", Loc.T("Bolhas")),
+        new("petals", Loc.T("Pétalas")), new("leaves", Loc.T("Folhas de outono")), new("dust", Loc.T("Poeira dourada")), new("sparkles", Loc.T("Brilhos")),
+    };
+    private Choice _animation = null!;
+    public Choice Animation { get => _animation; set { if (value != null) Set(ref _animation, value); } }
+
     public Choice Mode { get => _mode; set { if (value != null) Set(ref _mode, value); } }
     public Choice Office { get => _office; set { if (value != null) Set(ref _office, value); } }
     public string VsCode { get => _vscode; set => Set(ref _vscode, value ?? ""); }
@@ -249,6 +260,15 @@ public sealed class ThemeEditorViewModel : ObservableObject
         {
             Ambience = Sounds.Where(s => s.On).Select(s => new AmbienceSpec { Sound = s.Id, Volume = Math.Round(s.Volume, 2) }).Concat(files).ToList(),
         };
+        m.Extensions ??= new();
+        if (Animation.Value == "none") m.Extensions.Remove("animation");
+        else
+        {
+            var old = Atmosphere.Core.Animation.ThemeAnimation.From(m);
+            var spec = new System.Text.Json.Nodes.JsonObject { ["effect"] = Animation.Value, ["intensity"] = old.Effect == Atmosphere.Core.Animation.WallpaperEffect.None ? 0.5 : old.Intensity };
+            if (old.Color is { } oc && old.Effect.ToString().Equals(Animation.Value, StringComparison.OrdinalIgnoreCase)) spec["color"] = oc.ToHex();
+            m.Extensions["animation"] = System.Text.Json.JsonSerializer.SerializeToElement(spec);
+        }
         m.Apps = new ThemeAppsSpec
         {
             Office = Office.Value == "" ? null : new OfficeSpec { Theme = Office.Value },

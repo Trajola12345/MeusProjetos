@@ -74,5 +74,9 @@
       "name": "Cozy — Cabin",
       "description": "A glowing cabin in an autumn forest under light rain. Warm and comfortable."
     }
+  },
+  "animation": {
+    "effect": "rain",
+    "intensity": 0.35
   }
 }

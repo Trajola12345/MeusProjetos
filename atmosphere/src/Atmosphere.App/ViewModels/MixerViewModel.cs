@@ -64,12 +64,13 @@ public sealed class MixerViewModel : ObservableObject
     private bool _suspendSave;
     private string _micStatus = "";
 
-    public MixerViewModel(AudioEngine engine, MicrophoneMonitor mic, AppSettings settings, AppPaths paths)
+    public MixerViewModel(AudioEngine engine, MicrophoneMonitor mic, AppSettings settings, AppPaths paths, RadioPlayer radio)
     {
         _engine = engine;
         _mic = mic;
         _settings = settings;
         _paths = paths;
+        Radio = new RadioViewModel(radio, settings);
 
         TogglePlayCommand = new RelayCommand(() => IsPlaying = !IsPlaying);
         StopAllCommand = new RelayCommand(StopAll);
@@ -80,12 +81,15 @@ public sealed class MixerViewModel : ObservableObject
         _mic.Changed += (_, inUse) => Application.Current?.Dispatcher.BeginInvoke(() =>
         {
             _engine.Mixer.Ducked = inUse && MuteOnMicrophone;
+            Radio.Ducked = inUse && MuteOnMicrophone;
             MicStatus = inUse && MuteOnMicrophone ? Loc.T("Silenciado: microfone em uso") + (_mic.ProcessName is { } p ? $" ({p})" : "") : "";
         });
 
         BuildChannels();
         LoadState();
     }
+
+    public RadioViewModel Radio { get; }
 
     public string SoundsDirectory => Path.Combine(_paths.DataDirectory, "Sounds");
 
@@ -128,7 +132,7 @@ public sealed class MixerViewModel : ObservableObject
         {
             _settings.SetBool("mixer.muteOnMic", value);
             _mic.Enabled = value;
-            if (!value) { _engine.Mixer.Ducked = false; MicStatus = ""; }
+            if (!value) { _engine.Mixer.Ducked = false; Radio.Ducked = false; MicStatus = ""; }
             OnPropertyChanged();
         }
     }

@@ -69,5 +69,9 @@
       "name": "Rain on the window",
       "description": "Drops running down the glass and blurred city lights outside. A cozy night to study."
     }
+  },
+  "animation": {
+    "effect": "rain",
+    "intensity": 0.7
   }
 }

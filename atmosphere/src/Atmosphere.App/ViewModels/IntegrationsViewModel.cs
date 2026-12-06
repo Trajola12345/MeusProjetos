@@ -83,6 +83,8 @@ public sealed class IntegrationsViewModel : ObservableObject
         ? Loc.T("Clique em \"Carregar descompactada\". Na janela de pasta, clique na barra de endereço lá em cima, aperte Ctrl+V e Enter, e clique em \"Selecionar pasta\".")
         : Loc.T("Clique em \"Carregar sem compactação\". Na janela de pasta, clique na barra de endereço lá em cima, aperte Ctrl+V e Enter, e clique em \"Selecionar pasta\".");
     public ICommand CopyAddressCommand => new RelayCommand(() => Copy(GuideAddress, Loc.T("Endereço copiado. Cole na barra de endereço do navegador e aperte Enter.")));
+    public string NewTabFolder => _browser?.NewTab.Folder ?? "";
+    public ICommand CopyNewTabFolderCommand => new RelayCommand(() => { _browser?.EnsureFolder(); Copy(NewTabFolder, Loc.T("Pasta copiada. Cole na janela de escolher pasta (Ctrl+V).")); });
     public ICommand CopyFolderCommand => new RelayCommand(() => { _browser?.EnsureFolder(); Copy(BrowserFolder, Loc.T("Pasta copiada. Cole na janela de escolher pasta (Ctrl+V).")); });
     public ICommand CloseGuideCommand => new RelayCommand(() => SetGuide(null));
 

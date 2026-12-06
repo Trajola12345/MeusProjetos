@@ -4,9 +4,25 @@ Camada de ambientação para o Windows 11. Você escolhe um ambiente e o Atmosph
 parede, modo claro/escuro, cor de destaque e transparência. Ele guarda o estado original e pode
 desfazer tudo com um clique.
 
-**Versão atual: 0.5.0 (tarefas, metas, conquistas e inglês).** Arquitetura, limitações e próximas fases estão em
+**Versão atual: 0.6.0 (papéis de parede animados, lo-fi, rádio e nova aba no navegador).** Arquitetura, limitações e próximas fases estão em
 [docs/ARQUITETURA.md](docs/ARQUITETURA.md). O formato de tema está em
 [docs/FORMATO-DE-TEMA.md](docs/FORMATO-DE-TEMA.md).
+
+## Novidades da v0.6
+
+- **Papéis de parede animados**: chuva, tempestade com relâmpagos, neve, estrelas (com estrelas cadentes), vaga-lumes,
+  bolhas, pétalas, folhas, poeira dourada e brilhos, desenhados por cima da imagem do ambiente em 18 dos 20 ambientes.
+  Pausa sozinho com jogos/vídeos em tela cheia, janela maximizada, tela bloqueada e (opcional) na bateria.
+  Liga/desliga em *Configurações*; no editor de tema dá para escolher a animação.
+- **Lo-fi para estudar**: música lo-fi composta pelo próprio app em tempo real (piano elétrico, baixo, bateria com
+  swing e chiado de vinil). Sem gravações nem músicas de terceiros, então não tem problema de direitos autorais.
+  Está em *Sons* e no ambiente *Lo-fi aconchegante*.
+- **Rádio online**: em *Sons*, cole o endereço do stream da rádio (MP3/AAC, .pls ou .m3u). Guarda as recentes,
+  reconecta sozinho e também abaixa quando o microfone está em uso.
+- **Nova aba do Chrome/Edge que muda na hora**: uma segunda extensão (instalação única, guia em *Aplicativos*) mostra
+  o ambiente, o relógio e a busca na nova aba, e troca junto com o ambiente sem reiniciar o navegador. As cores das
+  abas e da barra continuam mudando só ao reiniciar: o Chrome e o Edge não deixam nenhum programa trocar o tema com o
+  navegador aberto.
 
 ## Novidades da v0.5
 
@@ -81,7 +97,7 @@ desfazer tudo com um clique.
 ## Opção A: instalar (recomendado)
 
 1. Feche a versão antiga, se estiver aberta (menu do ícone na bandeja → *Sair*).
-2. Execute `Atmosphere-Setup-0.5.0.exe`. Como o instalador não tem assinatura digital, o SmartScreen pode avisar
+2. Execute `Atmosphere-Setup-0.6.0.exe`. Como o instalador não tem assinatura digital, o SmartScreen pode avisar
    "O Windows protegeu o computador": clique em **Mais informações → Executar assim mesmo**.
 3. Avance, marque se quer atalho na área de trabalho e conclua. O app abre no final.
 
@@ -128,7 +144,7 @@ dotnet publish src/Atmosphere.App -c Release -r win-x64 --self-contained true `
 Gerar o instalador (precisa do [NSIS 3](https://nsis.sourceforge.io)):
 
 ```powershell
-makensis -DVERSION=0.5.0 -DSRCDIR=..\publish -DOUTFILE=Atmosphere-Setup-0.5.0.exe installer\atmosphere.nsi
+makensis -DVERSION=0.6.0 -DSRCDIR=..\publish -DOUTFILE=Atmosphere-Setup-0.6.0.exe installer\atmosphere.nsi
 ```
 
 Para a atualização automática encontrar uma versão nova, publique um release no GitHub com a tag
@@ -204,6 +220,15 @@ Se algo falhar, o motivo aparece no status e no Histórico. Erros técnicos fica
   (por isso *Nature Zen*, que é claro, não a usa).
 - Se você usava **apresentação de slides** ou **Windows Destaque**, a restauração volta à última imagem
   e avisa para reativar o recurso em Configurações.
+
+### Testes da v0.6
+
+36. **Animado.** Aplique *Tempestade na cabana*, minimize as janelas: chuva e relâmpagos atrás dos ícones. Abra um
+    vídeo em tela cheia e volte: a animação pausa e continua. Desligue em *Configurações → Papel de parede animado*.
+37. **Lo-fi.** Em *Sons*, ligue *Lo-fi para estudar*.
+38. **Rádio.** Em *Sons → Rádio online*, cole o link MP3 de uma rádio e aperte Enter.
+39. **Nova aba.** Em *Aplicativos → Instalar no Chrome*, faça o passo 5 com a pasta da Nova aba. Abra uma nova aba,
+    troque de ambiente no Atmosphere e veja a aba mudar em 2 segundos.
 
 ### Testes da v0.5
 

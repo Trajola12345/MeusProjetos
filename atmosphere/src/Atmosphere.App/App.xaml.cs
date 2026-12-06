@@ -28,6 +28,8 @@ public partial class App : Application
     private MainWindow? _window;
     private MainViewModel? _vm;
     private AudioEngine? _audio;
+    private RadioPlayer? _radio;
+    private AnimatedWallpaper? _wall;
     private MicrophoneMonitor? _mic;
     private WidgetWindow? _widget;
     private HotkeyService? _hotkeys;
@@ -66,12 +68,13 @@ public partial class App : Application
                 integrations, settings.IntegrationEnabled);
 
             _audio = new AudioEngine();
+            _radio = new RadioPlayer();
             _mic = new MicrophoneMonitor();
             _hotkeys = new HotkeyService();
 
             UiPalette.Initialize(Resources);
             _vm = new MainViewModel(paths, new ThemeRepository(), applier, settings, new StartupService(),
-                vm => new MixerViewModel(_audio, _mic, settings, paths),
+                vm => new MixerViewModel(_audio, _mic, settings, paths, _radio),
                 vm => new FocusViewModel(settings, store, new FocusModeService(), vm.Mixer, vm.ApplyByIdAsync, () => applier.ActiveThemeId),
                 vm => new IntegrationsViewModel(integrations, settings, (m, err) => vm.ShowMessage(m, err)),
                 vm => new AutomationViewModel(settings, _hotkeys, vm.ApplyByIdAsync,
@@ -91,6 +94,13 @@ public partial class App : Application
             };
 
             _tray = new TrayIcon(_vm, ShowMainWindow, ExitApp);
+            _wall = new AnimatedWallpaper { ThemeLookup = id => _vm.Themes.FirstOrDefault(t => t.Id == id)?.Package };
+            _vm.PropertyChanged += (_, e) =>
+            {
+                if (e.PropertyName is nameof(MainViewModel.ActiveTheme) or nameof(MainViewModel.AnimatedWallpaper) or nameof(MainViewModel.AnimationPauseOnBattery))
+                    UpdateAnimatedWallpaper();
+            };
+            UpdateAnimatedWallpaper();
             _vm.Focus.AchievementUnlocked += (_, title) =>
             {
                 _vm.ShowMessage(Loc.T("Nova conquista: ") + title + " 🏅");
@@ -123,7 +133,7 @@ public partial class App : Application
     private static IAppIntegration[] CreateIntegrations(AppPaths paths) => new IAppIntegration[]
     {
         new OfficeIntegration(),
-        new BrowserThemeIntegration(paths.DataDirectory),
+        new BrowserThemeIntegration(paths.DataDirectory) { Language = Loc.English ? "en" : "pt", DisplayName = p => Loc.ThemeText(p.Manifest, "name", p.Name) },
         new VsCodeIntegration(),
     };
 
@@ -212,6 +222,13 @@ public partial class App : Application
         }
     }
 
+    private void UpdateAnimatedWallpaper()
+    {
+        if (_wall == null || _vm == null) return;
+        _wall.PauseOnBattery = _vm.AnimationPauseOnBattery;
+        if (_vm.AnimatedWallpaper) _wall.Show(_vm.ActiveTheme?.Package); else _wall.Stop();
+    }
+
     private void ExitApp()
     {
         if (_window != null) { _window.AllowClose = true; _window.Close(); }
@@ -222,8 +239,10 @@ public partial class App : Application
     {
         try { _vm?.Focus.EndFocusMode(); } catch { } // nunca deixar as notificações desligadas
         _widget?.Close();
+        _wall?.Dispose();
         _hotkeys?.Dispose();
         _mic?.Dispose();
+        _radio?.Dispose();
         _audio?.Dispose();
         _tray?.Dispose();
         _instance?.Dispose();

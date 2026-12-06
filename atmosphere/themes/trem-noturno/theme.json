@@ -69,5 +69,9 @@
       "name": "Night train",
       "description": "A lit train crossing a bridge under the moon, reflected in the lake. The rhythm of the rails helps you unwind."
     }
+  },
+  "animation": {
+    "effect": "stars",
+    "intensity": 0.45
   }
 }

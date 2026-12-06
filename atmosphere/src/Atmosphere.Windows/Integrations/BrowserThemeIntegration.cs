@@ -26,12 +26,19 @@ public sealed class BrowserThemeIntegration : IAppIntegration
     public BrowserThemeIntegration(string dataDirectory)
     {
         _folder = Path.Combine(dataDirectory, "BrowserTheme");
+        NewTab = new BrowserNewTab(dataDirectory);
     }
 
     public string Folder => _folder;
+    /// <summary>Extensão opcional de nova aba, que muda na hora (sem reiniciar o navegador).</summary>
+    public BrowserNewTab NewTab { get; }
+    /// <summary>"pt" ou "en": idioma dos textos gravados para o navegador.</summary>
+    public string Language { get; set; } = "pt";
+    /// <summary>Nome do tema no idioma da interface (padrão: nome original).</summary>
+    public Func<ThemePackage, string>? DisplayName { get; set; }
     public string Id => "browsers";
     public string Name => "Chrome e Edge";
-    public string Description => "Cores das abas e barra de ferramentas, e o papel de parede na nova aba. Reinicie o navegador para ver.";
+    public string Description => "Cores das abas e da barra (mudam ao reiniciar o navegador) e uma nova aba com o ambiente, que muda na hora.";
 
     public IntegrationDetection Detect()
     {
@@ -50,14 +57,20 @@ public sealed class BrowserThemeIntegration : IAppIntegration
     public (ComponentStatus Status, string Message) Apply(ThemePackage theme)
     {
         Write(theme);
-        var installed = new[] { Browser.Chrome, Browser.Edge }.Where(b => IsInstalled(b) && IsThemeLoaded(b)).ToList();
-        return installed.Count > 0
-            ? (ComponentStatus.Applied, $"Tema atualizado em {string.Join(" e ", installed)}. Reinicie o navegador para ver.")
-            : (ComponentStatus.Applied, "Tema gerado. Instale uma vez em Aplicativos → Instalar no navegador.");
+        var browsers = new[] { Browser.Chrome, Browser.Edge }.Where(IsInstalled).ToList();
+        var newTab = browsers.Any(b => IsLoaded(b, NewTab.Folder));
+        var colors = browsers.Any(b => IsLoaded(b, _folder));
+        return (colors, newTab) switch
+        {
+            (_, true) => (ComponentStatus.Applied, "Nova aba atualizada na hora. As cores das abas mudam ao reiniciar o navegador."),
+            (true, false) => (ComponentStatus.Applied, "Tema atualizado. Reinicie o navegador para ver (ou instale a Nova aba para ver na hora)."),
+            _ => (ComponentStatus.Applied, "Tema gerado. Instale uma vez em Aplicativos → Instalar no navegador."),
+        };
     }
 
     public void Restore(string snapshot)
     {
+        TryNewTab(() => NewTab.WriteState(new BrowserNewTab.State(null, "#1E1F22", "#2B2D31", "#EDEDED", "#A0A4AB", "#7C9CBF", null, Language)));
         // Tema sem cores = aparência padrão do navegador.
         WriteManifest(new JsonObject
         {
@@ -73,6 +86,13 @@ public sealed class BrowserThemeIntegration : IAppIntegration
     public void EnsureFolder()
     {
         if (!File.Exists(Path.Combine(_folder, "manifest.json"))) Restore("{}");
+        TryNewTab(() => NewTab.EnsureFiles(Language));
+    }
+
+    private static void TryNewTab(Action a)
+    {
+        // A nova aba é um extra: uma falha nela nunca impede o tema principal.
+        try { a(); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or NotSupportedException) { }
     }
 
     public void Write(ThemePackage theme)
@@ -110,6 +130,13 @@ public sealed class BrowserThemeIntegration : IAppIntegration
         };
         var hasImage = theme.WallpaperPath != null && File.Exists(theme.WallpaperPath);
         if (hasImage) themeObj["images"] = new JsonObject { ["theme_ntp_background"] = "images/ntp.png" };
+
+        TryNewTab(() =>
+        {
+            NewTab.EnsureFiles(Language);
+            NewTab.WriteState(new BrowserNewTab.State(DisplayName?.Invoke(theme) ?? theme.Name, bg.ToHex(), surface.ToHex(), text.ToHex(),
+                muted.ToHex(), accent.ToHex(), hasImage ? theme.WallpaperPath : null, Language));
+        });
 
         WriteManifest(new JsonObject
         {
@@ -171,13 +198,17 @@ public sealed class BrowserThemeIntegration : IAppIntegration
     }
 
     /// <summary>O tema do Atmosphere já foi carregado neste navegador (em algum perfil)?</summary>
-    public bool IsThemeLoaded(Browser b)
+    public bool IsThemeLoaded(Browser b) => IsLoaded(b, _folder);
+
+    public bool IsNewTabLoaded(Browser b) => IsLoaded(b, NewTab.Folder);
+
+    private static bool IsLoaded(Browser b, string folder)
     {
         try
         {
             var dir = UserDataDir(b);
             if (!Directory.Exists(dir)) return false;
-            var needle = JsonSerializer.Serialize(_folder).Trim('"'); // caminho com barras escapadas como no JSON
+            var needle = JsonSerializer.Serialize(folder).Trim('"'); // caminho com barras escapadas como no JSON
             foreach (var profile in Directory.EnumerateDirectories(dir).Where(d => Path.GetFileName(d) is "Default" || Path.GetFileName(d).StartsWith("Profile ")))
                 foreach (var file in new[] { "Secure Preferences", "Preferences" })
                 {
@@ -189,7 +220,9 @@ public sealed class BrowserThemeIntegration : IAppIntegration
         return false;
     }
 
-    public string InstallState(Browser b) => $"{b}: {(IsThemeLoaded(b) ? "tema instalado" : "falta instalar")}";
+    public string InstallState(Browser b) => Language == "en"
+        ? $"{b}: {(IsThemeLoaded(b) ? "theme installed" : "not installed yet")}{(IsNewTabLoaded(b) ? " + new tab" : "")}"
+        : $"{b}: {(IsThemeLoaded(b) ? "tema instalado" : "falta instalar")}{(IsNewTabLoaded(b) ? " + nova aba" : "")}";
 
     /// <summary>Endereço da página de extensões (o usuário cola na barra de endereço).</summary>
     public static string ExtensionsAddress(Browser b) => b == Browser.Chrome ? "chrome://extensions" : "edge://extensions";

@@ -61,6 +61,16 @@ Se o seu tema tiver o mesmo `id` de um tema incluído, o seu é usado no lugar d
 
 Comentários `//` e vírgulas finais são aceitos.
 
+## Animação (opcional, v0.6+)
+
+```json
+"animation": { "effect": "rain", "intensity": 0.6, "color": "#C8D6E8" }
+```
+
+`effect`: `rain`, `storm`, `snow`, `stars`, `fireflies`, `bubbles`, `petals`, `leaves`, `dust` ou `sparkles`.
+`intensity` vai de 0.05 a 1 (quantidade de partículas). `color` é opcional. O som `lofi` (música lo-fi gerada) pode
+ser usado em `audio.ambience` como os outros sons.
+
 ## Tradução (opcional, v0.5+)
 
 Nome e descrição em inglês, usados quando o app está em inglês:

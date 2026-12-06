@@ -69,5 +69,10 @@
       "name": "Cyberpunk neon",
       "description": "A city of endless towers, pink and cyan signs and light rain falling at night."
     }
+  },
+  "animation": {
+    "effect": "rain",
+    "intensity": 0.6,
+    "color": "#FF9BE8"
   }
 }

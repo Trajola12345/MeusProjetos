@@ -70,5 +70,10 @@
       "name": "Enchanted pink",
       "description": "A pink sky with cotton-candy clouds, sparkles, little hearts and a field of flowers. Very pink!"
     }
+  },
+  "animation": {
+    "effect": "sparkles",
+    "intensity": 0.7,
+    "color": "#FFFFFF"
   }
 }

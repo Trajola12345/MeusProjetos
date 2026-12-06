@@ -437,6 +437,20 @@
                                 <ComboBox Grid.Column="1" Width="250" VerticalAlignment="Center" ItemsSource="{Binding LanguageOptions}" SelectedItem="{Binding Language}" DisplayMemberPath="Label" />
                             </Grid>
                             <Separator Margin="0,14" Background="{DynamicResource LineBrush}" />
+                            <CheckBox Style="{StaticResource Toggle}" IsChecked="{Binding AnimatedWallpaper}">
+                                <StackPanel>
+                                    <TextBlock Text="{l:T s0165}" />
+                                    <TextBlock Text="{l:T s0166}" Foreground="{DynamicResource MutedBrush}" FontSize="12" TextWrapping="Wrap" />
+                                </StackPanel>
+                            </CheckBox>
+                            <Separator Margin="0,14" Background="{DynamicResource LineBrush}" />
+                            <CheckBox Style="{StaticResource Toggle}" IsChecked="{Binding AnimationPauseOnBattery}" IsEnabled="{Binding AnimatedWallpaper}">
+                                <StackPanel>
+                                    <TextBlock Text="{l:T s0167}" />
+                                    <TextBlock Text="{l:T s0168}" Foreground="{DynamicResource MutedBrush}" FontSize="12" />
+                                </StackPanel>
+                            </CheckBox>
+                            <Separator Margin="0,14" Background="{DynamicResource LineBrush}" />
                             <CheckBox Style="{StaticResource Toggle}" IsChecked="{Binding ConfirmBeforeApply}">
                                 <StackPanel>
                                     <TextBlock Text="{l:T s0031}" />

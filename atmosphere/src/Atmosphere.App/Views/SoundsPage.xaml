@@ -57,6 +57,43 @@
                 </ItemsControl.ItemTemplate>
             </ItemsControl>
 
+            <Border Style="{StaticResource Card}" Margin="0,0,0,16">
+                <StackPanel>
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" Style="{StaticResource PrimaryButton}" Content="{Binding Mixer.Radio.ButtonLabel}" Command="{Binding Mixer.Radio.PlayStopCommand}" />
+                        <TextBlock Text="&#xE704;" FontFamily="{StaticResource IconFont}" FontSize="18" VerticalAlignment="Center" Margin="0,0,12,0" />
+                        <TextBlock Text="{l:T s0160}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                    </DockPanel>
+                    <TextBlock Text="{l:T s0161}" Foreground="{DynamicResource MutedBrush}" FontSize="12" TextWrapping="Wrap" Margin="0,8,0,10" />
+                    <Grid>
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="180" /></Grid.ColumnDefinitions>
+                        <Border Padding="10,6" CornerRadius="8" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="1">
+                            <TextBox Text="{Binding Mixer.Radio.Url, UpdateSourceTrigger=PropertyChanged}" BorderThickness="0" Background="Transparent"
+                                     Foreground="{DynamicResource TextBrush}" FontFamily="Consolas" KeyDown="RadioUrl_KeyDown" />
+                        </Border>
+                        <Slider Grid.Column="1" Value="{Binding Mixer.Radio.Volume}" Margin="16,0,0,0" VerticalAlignment="Center" />
+                    </Grid>
+                    <TextBlock Text="{l:T s0162}" Foreground="#E06C6C" FontSize="12" Margin="0,6,0,0"
+                               Visibility="{Binding Mixer.Radio.InvalidUrl, Converter={StaticResource BoolToVis}}" />
+                    <TextBlock Text="{Binding Mixer.Radio.Status}" Foreground="{DynamicResource AccentBrush}" FontSize="12" Margin="0,6,0,0" TextWrapping="Wrap" />
+                    <ItemsControl ItemsSource="{Binding Mixer.Radio.Recent}" Margin="0,8,0,0">
+                        <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border CornerRadius="12" Padding="10,3,4,3" Margin="0,0,8,6" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="1">
+                                    <StackPanel Orientation="Horizontal">
+                                        <Button Style="{StaticResource BareButton}" Content="{Binding Label}" ToolTip="{Binding Url}" FontSize="12"
+                                                Command="{Binding DataContext.Mixer.Radio.PlayRecentCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
+                                        <Button Style="{StaticResource BareButton}" Content="&#xE711;" FontFamily="{StaticResource IconFont}" FontSize="10" Margin="6,0,0,0" ToolTip="{l:T s0164}"
+                                                Command="{Binding DataContext.Mixer.Radio.RemoveRecentCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+
             <WrapPanel Margin="0,4,0,20">
                 <Button Style="{StaticResource GhostButton}" Content="{l:T s0125}" Command="{Binding Mixer.AddFileCommand}" Margin="0,0,8,8" />
                 <Button Style="{StaticResource GhostButton}" Content="{l:T s0126}" Command="{Binding Mixer.OpenSoundsFolderCommand}" Margin="0,0,8,8" />

@@ -69,5 +69,9 @@
       "name": "Farm at dawn",
       "description": "The sun rising behind the hills, a red barn and fields. A gentle start to the day."
     }
+  },
+  "animation": {
+    "effect": "dust",
+    "intensity": 0.35
   }
 }

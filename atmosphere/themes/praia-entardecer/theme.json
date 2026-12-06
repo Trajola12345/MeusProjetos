@@ -69,5 +69,10 @@
       "name": "Beach at sunset",
       "description": "The sun setting over the sea, a lilac and orange sky and the sound of waves. Wind down at the end of the day."
     }
+  },
+  "animation": {
+    "effect": "dust",
+    "intensity": 0.4,
+    "color": "#FFD9A0"
   }
 }

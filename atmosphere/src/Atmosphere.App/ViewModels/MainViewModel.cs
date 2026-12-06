@@ -187,6 +187,19 @@ public sealed class MainViewModel : ObservableObject
         }
     }
 
+    /// <summary>Papel de parede animado (efeitos do tema por cima da imagem).</summary>
+    public bool AnimatedWallpaper
+    {
+        get => _settings.GetBool("animation.enabled", true);
+        set { _settings.SetBool("animation.enabled", value); OnPropertyChanged(); }
+    }
+
+    public bool AnimationPauseOnBattery
+    {
+        get => _settings.GetBool("animation.pauseOnBattery", true);
+        set { _settings.SetBool("animation.pauseOnBattery", value); OnPropertyChanged(); }
+    }
+
     public bool ConfirmBeforeApply { get => _settings.ConfirmBeforeApply; set { _settings.ConfirmBeforeApply = value; OnPropertyChanged(); } }
     public bool CloseToTray { get => _settings.CloseToTray; set { _settings.CloseToTray = value; OnPropertyChanged(); } }
 

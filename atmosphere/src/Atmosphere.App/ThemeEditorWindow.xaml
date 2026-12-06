@@ -63,6 +63,10 @@
                 <TextBlock Text="{l:T s0080}" VerticalAlignment="Center" Width="70" Foreground="{DynamicResource MutedBrush}" />
                 <ComboBox Width="250" ItemsSource="{x:Static vm:ThemeEditorViewModel.FitOptions}" SelectedItem="{Binding Fit}" DisplayMemberPath="Label" />
             </StackPanel>
+            <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                <TextBlock Text="{l:T s0169}" VerticalAlignment="Center" Width="70" Foreground="{DynamicResource MutedBrush}" />
+                <ComboBox Width="250" ItemsSource="{x:Static vm:ThemeEditorViewModel.AnimationOptions}" SelectedItem="{Binding Animation}" DisplayMemberPath="Label" />
+            </StackPanel>
         </StackPanel>
 
         <!-- Formulário -->
