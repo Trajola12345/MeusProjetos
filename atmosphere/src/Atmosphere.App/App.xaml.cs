@@ -1,8 +1,10 @@
+using System.Text.Json;
 using System.Windows;
 using System.Windows.Threading;
 using Atmosphere.App.Services;
 using Atmosphere.App.ViewModels;
 using Atmosphere.Core.Abstractions;
+using Atmosphere.Core.Models;
 using Atmosphere.Core.Services;
 using Atmosphere.Core.Themes;
 using Atmosphere.Data;
@@ -12,6 +14,13 @@ using Atmosphere.Windows.Integrations;
 
 namespace Atmosphere.App;
 
+/// <summary>
+/// Argumentos aceitos:
+///   --minimized        inicia na bandeja (usado pelo início automático)
+///   arquivo.atmosphere importa o tema
+///   --quit             fecha a instância aberta (usado pelo instalador)
+///   --uninstall        restaura o Windows original e desliga o início automático (usado pelo desinstalador)
+/// </summary>
 public partial class App : Application
 {
     private SingleInstance? _instance;
@@ -21,22 +30,28 @@ public partial class App : Application
     private AudioEngine? _audio;
     private MicrophoneMonitor? _mic;
     private WidgetWindow? _widget;
+    private HotkeyService? _hotkeys;
 
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
-
-        _instance = new SingleInstance();
-        if (!_instance.IsFirst)
-        {
-            // Já está rodando: só traz a janela para frente.
-            _instance.SignalFirstInstance();
-            Shutdown();
-            return;
-        }
+        var args = e.Args;
+        bool Has(string flag) => args.Any(a => string.Equals(a, flag, StringComparison.OrdinalIgnoreCase));
 
         var paths = new AppPaths();
         Log.Init(paths.LogDirectory);
+
+        _instance = new SingleInstance(paths.DataDirectory);
+        if (!_instance.IsFirst)
+        {
+            // Já está rodando: passa o pedido (abrir arquivo, fechar...) para a instância aberta.
+            if (!Has("--uninstall")) _instance.SignalFirstInstance(args.Where(a => !a.Equals("--minimized", StringComparison.OrdinalIgnoreCase)));
+            Shutdown(Has("--uninstall") ? 2 : 0);
+            return;
+        }
+        if (Has("--quit")) { Shutdown(); return; } // nada aberto para fechar
+        if (Has("--uninstall")) { Shutdown(RunUninstallCleanup(paths)); return; }
+
         Log.Write("Atmosphere iniciado.");
         DispatcherUnhandledException += OnUnhandled;
 
@@ -44,24 +59,27 @@ public partial class App : Application
         {
             var store = new SqliteStateStore(paths.DatabasePath);
             var settings = new AppSettings(store);
-            var integrations = new IAppIntegration[]
-            {
-                new OfficeIntegration(),
-                new BrowserThemeIntegration(paths.DataDirectory),
-                new VsCodeIntegration(),
-            };
+            var integrations = CreateIntegrations(paths);
             var applier = new ThemeApplier(new WallpaperService(), new AppearanceService(), store, paths.BackupDirectory,
                 integrations, settings.IntegrationEnabled);
 
             _audio = new AudioEngine();
             _mic = new MicrophoneMonitor();
+            _hotkeys = new HotkeyService();
 
             UiPalette.Initialize(Resources);
             _vm = new MainViewModel(paths, new ThemeRepository(), applier, settings, new StartupService(),
                 vm => new MixerViewModel(_audio, _mic, settings, paths),
                 vm => new FocusViewModel(settings, store, new FocusModeService(), vm.Mixer, vm.ApplyByIdAsync, () => applier.ActiveThemeId),
-                vm => new IntegrationsViewModel(integrations, settings, (m, err) => vm.ShowMessage(m, err)));
+                vm => new IntegrationsViewModel(integrations, settings, (m, err) => vm.ShowMessage(m, err)),
+                vm => new AutomationViewModel(settings, _hotkeys, vm.ApplyByIdAsync,
+                    () => vm.Focus.IsActive && (vm.Focus.FocusTheme?.Id != null || vm.Focus.BreakTheme?.Id != null),
+                    (m, err) => vm.ShowMessage(m, err)),
+                new UpdateService());
             _vm.WidgetToggled += (_, _) => UpdateWidget(settings);
+            _vm.ExitRequested += (_, _) => ExitApp();
+            BindHotkeys(_hotkeys, _vm);
+
             _window = new MainWindow(_vm);
             _window.HiddenToTray += (_, _) =>
             {
@@ -71,11 +89,20 @@ public partial class App : Application
             };
 
             _tray = new TrayIcon(_vm, ShowMainWindow, ExitApp);
-            _instance.ListenForActivation(() => Dispatcher.BeginInvoke(ShowMainWindow));
+            _instance.ListenForActivation(a => Dispatcher.BeginInvoke(() => HandleArgs(a)));
 
-            var minimized = e.Args.Any(a => string.Equals(a, "--minimized", StringComparison.OrdinalIgnoreCase));
-            if (!minimized) ShowMainWindow();
+            if (!Has("--minimized")) ShowMainWindow();
             UpdateWidget(settings);
+            HandleArgs(args.Where(a => !a.StartsWith("--")).ToList());
+
+            // Procura atualização alguns segundos depois de abrir, sem atrapalhar a inicialização.
+            var updateTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(15) };
+            updateTimer.Tick += async (_, _) =>
+            {
+                updateTimer.Interval = TimeSpan.FromHours(6);
+                await _vm.AutoCheckForUpdatesAsync();
+            };
+            updateTimer.Start();
         }
         catch (Exception ex)
         {
@@ -84,6 +111,72 @@ public partial class App : Application
                 "Atmosphere", MessageBoxButton.OK, MessageBoxImage.Error);
             Shutdown(1);
         }
+    }
+
+    private static IAppIntegration[] CreateIntegrations(AppPaths paths) => new IAppIntegration[]
+    {
+        new OfficeIntegration(),
+        new BrowserThemeIntegration(paths.DataDirectory),
+        new VsCodeIntegration(),
+    };
+
+    private void BindHotkeys(HotkeyService hk, MainViewModel vm)
+    {
+        hk.Bind("next", async () => await vm.CycleThemeAsync(+1));
+        hk.Bind("previous", async () => await vm.CycleThemeAsync(-1));
+        hk.Bind("sounds", () => vm.Mixer.IsPlaying = !vm.Mixer.IsPlaying);
+        hk.Bind("volumeUp", () => vm.Mixer.MasterVolume = Math.Min(1, vm.Mixer.MasterVolume + 0.1));
+        hk.Bind("volumeDown", () => vm.Mixer.MasterVolume = Math.Max(0, vm.Mixer.MasterVolume - 0.1));
+        hk.Bind("pomodoro", () => vm.Focus.StartPause());
+        hk.Bind("widget", () => vm.ShowWidget = !vm.ShowWidget);
+        hk.Bind("open", ShowMainWindow);
+    }
+
+    /// <summary>Pedidos vindos da linha de comando ou de outra execução do app.</summary>
+    private void HandleArgs(IReadOnlyList<string> args)
+    {
+        if (args.Any(a => a.Equals("--quit", StringComparison.OrdinalIgnoreCase))) { Log.Write("Fechando a pedido do instalador."); ExitApp(); return; }
+        var files = args.Where(a => !a.StartsWith("--")).ToList();
+        if (files.Count > 0 || args.Count == 0) ShowMainWindow();
+        foreach (var f in files) _vm?.ImportFile(f);
+    }
+
+    /// <summary>
+    /// Executado pelo desinstalador: devolve o Windows ao estado original (papel de parede, cores, apps),
+    /// religa as notificações se um modo foco ficou ativo e remove o início automático. Sem janelas.
+    /// </summary>
+    private static int RunUninstallCleanup(AppPaths paths)
+    {
+        Log.Write("Desinstalação: restaurando o Windows original.");
+        var code = 0;
+        try
+        {
+            if (!File.Exists(paths.DatabasePath)) return 0;
+            var store = new SqliteStateStore(paths.DatabasePath);
+            var settings = new AppSettings(store);
+
+            if (settings.Get("focus.notificationsBackup") is { } json)
+            {
+                try
+                {
+                    new FocusModeService().Restore(JsonSerializer.Deserialize<RegistryValueSnapshot>(json)!);
+                    settings.Set("focus.notificationsBackup", null);
+                }
+                catch (Exception ex) { Log.Write("Desinstalação: notificações", ex); code = 1; }
+            }
+
+            var applier = new ThemeApplier(new WallpaperService(), new AppearanceService(), store, paths.BackupDirectory,
+                CreateIntegrations(paths), settings.IntegrationEnabled);
+            if (applier.HasBaseline)
+            {
+                var result = applier.Restore();
+                foreach (var c in result.Components) Log.Write($"Desinstalação: {c.Component} = {c.Status} {c.Message}");
+                if (result.Components.Any(c => c.Status == ComponentStatus.Failed)) code = 1;
+            }
+            try { new StartupService().Disable(); } catch (Exception ex) { Log.Write("Desinstalação: início automático", ex); }
+        }
+        catch (Exception ex) { Log.Write("Desinstalação", ex); code = 1; }
+        return code;
     }
 
     private void ShowMainWindow()
@@ -122,11 +215,12 @@ public partial class App : Application
     {
         try { _vm?.Focus.EndFocusMode(); } catch { } // nunca deixar as notificações desligadas
         _widget?.Close();
+        _hotkeys?.Dispose();
         _mic?.Dispose();
         _audio?.Dispose();
         _tray?.Dispose();
         _instance?.Dispose();
-        Log.Write("Atmosphere encerrado.");
+        if (_vm != null) Log.Write("Atmosphere encerrado.");
         base.OnExit(e);
     }
 

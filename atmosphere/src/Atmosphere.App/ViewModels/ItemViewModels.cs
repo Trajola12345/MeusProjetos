@@ -55,7 +55,7 @@ public sealed class ThemeCardViewModel : ObservableObject
             bmp.UriSource = new Uri(path);
             bmp.DecodePixelWidth = width;
             bmp.CacheOption = BitmapCacheOption.OnLoad;
-            bmp.CreateOptions = BitmapCreateOptions.IgnoreColorProfile;
+            bmp.CreateOptions = BitmapCreateOptions.IgnoreColorProfile | BitmapCreateOptions.IgnoreImageCache; // o editor pode trocar a imagem no mesmo caminho
             bmp.EndInit();
             bmp.Freeze();
             return bmp;

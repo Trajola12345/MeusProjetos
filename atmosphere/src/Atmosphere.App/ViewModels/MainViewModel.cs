@@ -19,6 +19,7 @@ public sealed class MainViewModel : ObservableObject
     private readonly ThemeApplier _applier;
     private readonly AppSettings _settings;
     private readonly StartupService _startup;
+    private readonly UpdateService _updates;
     private readonly DispatcherTimer _clock;
     private readonly DispatcherTimer _messageTimer;
 
@@ -31,13 +32,15 @@ public sealed class MainViewModel : ObservableObject
     private string _baselineInfo = "";
 
     public MainViewModel(AppPaths paths, ThemeRepository repository, ThemeApplier applier, AppSettings settings, StartupService startup,
-        Func<MainViewModel, MixerViewModel> mixer, Func<MainViewModel, FocusViewModel> focus, Func<MainViewModel, IntegrationsViewModel> integrations)
+        Func<MainViewModel, MixerViewModel> mixer, Func<MainViewModel, FocusViewModel> focus, Func<MainViewModel, IntegrationsViewModel> integrations,
+        Func<MainViewModel, AutomationViewModel> automation, UpdateService updates)
     {
         _paths = paths;
         _repository = repository;
         _applier = applier;
         _settings = settings;
         _startup = startup;
+        _updates = updates;
 
         SelectThemeCommand = new RelayCommand(p => { if (p is ThemeCardViewModel t) Selected = t; });
         ApplySelectedCommand = new RelayCommand(async () => await ApplyAsync(Selected), () => Selected != null && !IsBusy);
@@ -48,6 +51,17 @@ public sealed class MainViewModel : ObservableObject
         OpenDataCommand = new RelayCommand(() => Shell.OpenFolder(_paths.DataDirectory));
         ToggleWidgetCommand = new RelayCommand(() => ShowWidget = !ShowWidget);
         NavigateCommand = new RelayCommand(p => Page = p as string ?? "themes");
+        ImportThemeCommand = new RelayCommand(ImportWithDialog);
+        ExportThemeCommand = new RelayCommand(ExportSelected, () => Selected != null);
+        NewThemeCommand = new RelayCommand(() => OpenThemeEditor(null));
+        EditThemeCommand = new RelayCommand(() => OpenThemeEditor(Selected?.Package), () => Selected != null);
+        DeleteThemeCommand = new RelayCommand(DeleteSelected, () => Selected is { Package.IsBuiltIn: false } && !IsBusy);
+        FinishWelcomeCommand = new RelayCommand(p => FinishWelcome(p as string));
+        ShowWelcomeCommand = new RelayCommand(() => ShowWelcome = true);
+        CheckUpdatesCommand = new RelayCommand(async () => await CheckForUpdatesAsync(manual: true), () => !IsCheckingUpdates);
+        InstallUpdateCommand = new RelayCommand(async () => await InstallUpdateAsync(), () => AvailableUpdate != null && !IsUpdating);
+        OpenUpdatePageCommand = new RelayCommand(() => { if (AvailableUpdate?.PageUrl is { Length: > 0 } u) Shell.OpenUri(u); });
+        DismissUpdateCommand = new RelayCommand(() => UpdateDismissed = true);
 
         _clock = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
         _clock.Tick += (_, _) => UpdateClock();
@@ -60,6 +74,8 @@ public sealed class MainViewModel : ObservableObject
         Mixer = mixer(this);
         Focus = focus(this);
         Integrations = integrations(this);
+        Automation = automation(this);
+        _showWelcome = !_settings.GetBool("welcome.done", false);
 
         LoadThemes();
         RefreshStatus();
@@ -69,6 +85,7 @@ public sealed class MainViewModel : ObservableObject
     public MixerViewModel Mixer { get; }
     public FocusViewModel Focus { get; }
     public IntegrationsViewModel Integrations { get; }
+    public AutomationViewModel Automation { get; }
 
     public ICommand ToggleWidgetCommand { get; }
     public event EventHandler? WidgetToggled;
@@ -133,6 +150,8 @@ public sealed class MainViewModel : ObservableObject
             _settings.LastSelectedThemeId = value.Id;
             UiPalette.Apply(Application.Current.Resources, value.Package.Manifest.Palette);
             OnPropertyChanged(nameof(SelectedIsActive));
+            OnPropertyChanged(nameof(SelectedIsUserTheme));
+            OnPropertyChanged(nameof(EditLabel));
         }
     }
 
@@ -190,6 +209,7 @@ public sealed class MainViewModel : ObservableObject
         _selected = null;
         Selected = Themes.FirstOrDefault(t => t.Id == previous) ?? ActiveTheme ?? Themes.FirstOrDefault();
         Focus?.SetThemes(Themes);
+        Automation?.SetThemes(Themes);
         ThemesChanged?.Invoke(this, EventArgs.Empty);
     }
 
@@ -365,6 +385,214 @@ public sealed class MainViewModel : ObservableObject
         var names = Themes.ToDictionary(t => t.Id, t => t.Name);
         foreach (var r in _applier.RecentChanges(200))
             History.Add(new ChangeItemViewModel(r, r.ThemeId != null && names.TryGetValue(r.ThemeId, out var n) ? n : null));
+    }
+
+    // ───────────── Atalhos ─────────────
+
+    /// <summary>Aplica o próximo (ou anterior) ambiente da biblioteca, sem perguntar.</summary>
+    public async Task CycleThemeAsync(int direction)
+    {
+        if (Themes.Count == 0 || IsBusy) return;
+        var current = ActiveTheme ?? Selected;
+        var i = current == null ? -1 : Themes.IndexOf(current);
+        var next = Themes[((i + direction) % Themes.Count + Themes.Count) % Themes.Count];
+        Selected = next;
+        await ApplyAsync(next, confirm: false);
+    }
+
+    // ───────────── Importar, exportar, editar ─────────────
+
+    public ICommand ImportThemeCommand { get; }
+    public ICommand ExportThemeCommand { get; }
+    public ICommand NewThemeCommand { get; }
+    public ICommand EditThemeCommand { get; }
+    public ICommand DeleteThemeCommand { get; }
+
+    /// <summary>Abre o editor (definido pela janela). Retorna true se o tema foi salvo.</summary>
+    public Func<ThemeEditorViewModel, bool> OpenEditor { get; set; } = _ => false;
+
+    public bool SelectedIsUserTheme => Selected is { Package.IsBuiltIn: false };
+    public string EditLabel => SelectedIsUserTheme ? "Editar" : "Personalizar uma cópia";
+
+    private void ImportWithDialog()
+    {
+        var dlg = new Microsoft.Win32.OpenFileDialog
+        {
+            Title = "Importar tema do Atmosphere",
+            Filter = "Tema do Atmosphere (*.atmosphere;*.zip)|*.atmosphere;*.zip",
+        };
+        if (dlg.ShowDialog() == true) ImportFile(dlg.FileName);
+    }
+
+    /// <summary>Importa um arquivo .atmosphere (também chamado ao abrir o arquivo no Explorer).</summary>
+    public void ImportFile(string file)
+    {
+        if (!File.Exists(file)) { ShowMessage("Arquivo não encontrado: " + file, true); return; }
+        var r = ThemeArchive.Import(file, _paths.UserThemesDirectory, overwrite: false);
+        if (!r.Success && r.AlreadyExisted)
+        {
+            if (!Confirm("Substituir tema?", $"Você já tem um tema \"{r.ThemeName}\". Substituir pelo do arquivo?")) return;
+            r = ThemeArchive.Import(file, _paths.UserThemesDirectory, overwrite: true);
+        }
+        else if (r.Success && Themes.Any(t => t.Id == r.ThemeId && t.Package.IsBuiltIn))
+        {
+            // Mesmo id de um tema incluído: o incluído tem prioridade; avisa.
+            Log.Write($"Tema importado tem o mesmo id de um incluído: {r.ThemeId}");
+        }
+        Log.Write("Importar tema: " + r.Message);
+        if (!r.Success) { ShowMessage(r.Message, true); return; }
+        LoadThemes();
+        Selected = Themes.FirstOrDefault(t => t.Id == r.ThemeId && !t.Package.IsBuiltIn) ?? Selected;
+        Page = "themes";
+        ShowMessage(r.Message + " Ele já está na sua biblioteca.");
+    }
+
+    private void ExportSelected()
+    {
+        if (Selected == null) return;
+        var dlg = new Microsoft.Win32.SaveFileDialog
+        {
+            Title = "Exportar tema",
+            FileName = Selected.Id + ThemeArchive.Extension,
+            Filter = "Tema do Atmosphere (*.atmosphere)|*.atmosphere",
+        };
+        if (dlg.ShowDialog() != true) return;
+        try
+        {
+            ThemeArchive.Export(Selected.Package, dlg.FileName);
+            ShowMessage($"\"{Selected.Name}\" exportado. Envie o arquivo para quem quiser; basta abrir com o Atmosphere instalado.");
+        }
+        catch (Exception ex) { ShowMessage("Não foi possível exportar: " + ex.Message, true); }
+    }
+
+    private void OpenThemeEditor(ThemePackage? source)
+    {
+        var editor = new ThemeEditorViewModel(_paths.UserThemesDirectory, Themes.Select(t => t.Id).ToList(), source);
+        if (!OpenEditor(editor) || editor.SavedId == null) return;
+        LoadThemes();
+        Selected = Themes.FirstOrDefault(t => t.Id == editor.SavedId && !t.Package.IsBuiltIn) ?? Selected;
+        var active = Selected?.IsActive == true;
+        ShowMessage(active ? "Tema salvo. Aplique de novo para ver as mudanças no Windows." : "Tema salvo na sua biblioteca.");
+    }
+
+    private void DeleteSelected()
+    {
+        if (Selected is not { Package.IsBuiltIn: false } t) return;
+        if (!Confirm("Excluir tema?", $"Excluir \"{t.Name}\" da sua biblioteca? A pasta do tema será apagada (o backup do seu Windows não é afetado).")) return;
+        try
+        {
+            var root = Path.GetFullPath(_paths.UserThemesDirectory).TrimEnd('\\') + "\\";
+            if (!Path.GetFullPath(t.Package.Directory).StartsWith(root, StringComparison.OrdinalIgnoreCase)) return; // só apaga dentro de "Meus temas"
+            Directory.Delete(t.Package.Directory, recursive: true);
+            Log.Write("Tema excluído: " + t.Id);
+            _selected = null;
+            LoadThemes();
+            ShowMessage($"\"{t.Name}\" excluído.");
+        }
+        catch (Exception ex) { ShowMessage("Não foi possível excluir: " + ex.Message, true); }
+    }
+
+    // ───────────── Boas-vindas ─────────────
+
+    private bool _showWelcome;
+    public bool ShowWelcome { get => _showWelcome; set => Set(ref _showWelcome, value); }
+    public ICommand FinishWelcomeCommand { get; }
+    public ICommand ShowWelcomeCommand { get; }
+
+    private async void FinishWelcome(string? themeId)
+    {
+        _settings.SetBool("welcome.done", true);
+        ShowWelcome = false;
+        if (themeId != null && Themes.FirstOrDefault(t => t.Id == themeId) is { } t)
+        {
+            Selected = t;
+            await ApplyAsync(t);
+        }
+    }
+
+    // ───────────── Atualizações ─────────────
+
+    private Atmosphere.Core.Updates.UpdateInfo? _availableUpdate;
+    private bool _isCheckingUpdates, _isUpdating, _updateDismissed;
+    private double _updateProgress;
+    private string _updateStatus = "";
+
+    public ICommand CheckUpdatesCommand { get; }
+    public ICommand InstallUpdateCommand { get; }
+    public ICommand OpenUpdatePageCommand { get; }
+    public ICommand DismissUpdateCommand { get; }
+
+    /// <summary>Pede ao app para fechar (o instalador da atualização assume daqui).</summary>
+    public event EventHandler? ExitRequested;
+
+    public bool AutoCheckUpdates { get => _settings.GetBool("updates.auto", true); set { _settings.SetBool("updates.auto", value); OnPropertyChanged(); } }
+    public Atmosphere.Core.Updates.UpdateInfo? AvailableUpdate
+    {
+        get => _availableUpdate;
+        private set { Set(ref _availableUpdate, value); OnPropertyChanged(nameof(ShowUpdateBanner)); OnPropertyChanged(nameof(UpdateTitle)); }
+    }
+    public bool UpdateDismissed { get => _updateDismissed; set { Set(ref _updateDismissed, value); OnPropertyChanged(nameof(ShowUpdateBanner)); } }
+    public bool ShowUpdateBanner => AvailableUpdate != null && !UpdateDismissed;
+    public string UpdateTitle => AvailableUpdate == null ? "" : $"Nova versão disponível: {AvailableUpdate.Version.ToString(3)}";
+    public bool IsCheckingUpdates { get => _isCheckingUpdates; private set { Set(ref _isCheckingUpdates, value); CommandManager.InvalidateRequerySuggested(); } }
+    public bool IsUpdating { get => _isUpdating; private set { Set(ref _isUpdating, value); CommandManager.InvalidateRequerySuggested(); } }
+    public double UpdateProgress { get => _updateProgress; private set => Set(ref _updateProgress, value); }
+    public string UpdateStatus { get => _updateStatus; private set => Set(ref _updateStatus, value); }
+
+    /// <summary>Verificação automática: no máximo uma vez a cada 20 horas.</summary>
+    public async Task AutoCheckForUpdatesAsync()
+    {
+        if (!AutoCheckUpdates) return;
+        if (DateTimeOffset.TryParse(_settings.Get("updates.lastCheck"), out var last) && DateTimeOffset.Now - last < TimeSpan.FromHours(20)) return;
+        await CheckForUpdatesAsync(manual: false);
+    }
+
+    public async Task CheckForUpdatesAsync(bool manual)
+    {
+        if (IsCheckingUpdates) return;
+        IsCheckingUpdates = true;
+        if (manual) UpdateStatus = "Procurando atualizações…";
+        try
+        {
+            var info = await _updates.CheckAsync();
+            _settings.Set("updates.lastCheck", DateTimeOffset.Now.ToString("o"));
+            AvailableUpdate = info;
+            UpdateDismissed = false;
+            UpdateStatus = info == null ? $"Você está na versão mais recente ({_updates.CurrentVersion.ToString(3)})." : UpdateTitle;
+            if (info != null) Log.Write("Atualização disponível: " + info.Tag);
+        }
+        catch (Exception ex)
+        {
+            Log.Write("Verificar atualizações", ex);
+            UpdateStatus = "Não foi possível verificar agora (sem internet?).";
+            if (manual) ShowMessage(UpdateStatus, true);
+        }
+        finally { IsCheckingUpdates = false; }
+    }
+
+    private async Task InstallUpdateAsync()
+    {
+        if (AvailableUpdate is not { } info) return;
+        if (!Confirm("Atualizar o Atmosphere?",
+                $"A versão {info.Version.ToString(3)} será baixada do GitHub e instalada. O Atmosphere fecha por alguns segundos e abre de novo sozinho. Seus temas, configurações e o backup do Windows são mantidos."))
+            return;
+        IsUpdating = true;
+        try
+        {
+            UpdateStatus = "Baixando atualização…";
+            var file = await _updates.DownloadAsync(info, new Progress<double>(p => { UpdateProgress = p; UpdateStatus = $"Baixando atualização… {p:P0}"; }));
+            UpdateStatus = "Instalando…";
+            Log.Write("Iniciando instalador da atualização " + info.Tag);
+            UpdateService.RunInstaller(file);
+            ExitRequested?.Invoke(this, EventArgs.Empty);
+        }
+        catch (Exception ex)
+        {
+            Log.Write("Atualização", ex);
+            UpdateStatus = ex.Message;
+            ShowMessage("A atualização não foi instalada: " + ex.Message, true);
+        }
+        finally { IsUpdating = false; }
     }
 
     public void ShowMessage(string text, bool isError = false)

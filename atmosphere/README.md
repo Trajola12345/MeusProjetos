@@ -4,9 +4,28 @@ Camada de ambientação para o Windows 11. Você escolhe um ambiente e o Atmosph
 parede, modo claro/escuro, cor de destaque e transparência. Ele guarda o estado original e pode
 desfazer tudo com um clique.
 
-**Versão atual: 0.2.0 (sons, aplicativos, foco).** Arquitetura, limitações e próximas fases estão em
+**Versão atual: 0.3.0 (instalador, atualização automática, agenda, atalhos, editor de temas).** Arquitetura, limitações e próximas fases estão em
 [docs/ARQUITETURA.md](docs/ARQUITETURA.md). O formato de tema está em
 [docs/FORMATO-DE-TEMA.md](docs/FORMATO-DE-TEMA.md).
+
+## Novidades da v0.3
+
+- **Instalador** `Atmosphere-Setup-0.3.0.exe`: instala só para o seu usuário (sem administrador), cria atalho no
+  menu Iniciar (e, se quiser, na área de trabalho) e aparece em *Configurações → Aplicativos instalados*.
+  **Desinstalar devolve o Windows ao padrão original** antes de remover o app, e pergunta se quer apagar seus dados.
+- **Atualização automática**: o app consulta uma vez por dia os releases públicos do projeto no GitHub. Quando houver
+  versão nova, aparece um aviso com *Atualizar agora*. O instalador baixado só roda se o SHA-256 conferir com o
+  publicado. Dá para desligar em Configurações.
+- **Agenda**: troca de ambiente por horário e dia da semana (ex.: Nature Zen às 07:00, Cozy Cabana às 19:00).
+  Ela só age quando chega um novo horário, então uma troca manual vale até a próxima regra. Pomodoro tem prioridade.
+- **Atalhos globais** (funcionam com o app na bandeja): Ctrl+Alt+Page Down/Page Up próximo/anterior ambiente,
+  Ctrl+Alt+S sons, Ctrl+Alt+ + / - volume, Ctrl+Alt+P Pomodoro, Ctrl+Alt+W widget, Ctrl+Alt+A abrir o app.
+  Se outro programa já usa uma combinação, a tela *Agenda e atalhos* avisa.
+- **Criar e editar temas no app**: escolha uma imagem e o app sugere as cores a partir dela; ajuste cores, modo,
+  cor de destaque, sons e volumes, Office, VS Code e navegadores. Temas incluídos podem virar uma cópia sua.
+- **Importar e exportar** temas como arquivo `.atmosphere` (para mandar aos colegas). Com o app instalado, basta
+  dar dois cliques no arquivo.
+- **Tela de boas-vindas** no primeiro uso, com a escolha do primeiro ambiente.
 
 ## Novidades da v0.2
 
@@ -36,7 +55,21 @@ desfazer tudo com um clique.
 - Opções: confirmação antes de aplicar, iniciar com o Windows (minimizado), fechar para a bandeja.
 - Temas próprios em `%LOCALAPPDATA%\Atmosphere\Themes` sem mexer no código.
 
-## Opção A: rodar o executável pronto
+## Opção A: instalar (recomendado)
+
+1. Feche a versão antiga, se estiver aberta (menu do ícone na bandeja → *Sair*).
+2. Execute `Atmosphere-Setup-0.3.0.exe`. Como o instalador não tem assinatura digital, o SmartScreen pode avisar
+   "O Windows protegeu o computador": clique em **Mais informações → Executar assim mesmo**.
+3. Avance, marque se quer atalho na área de trabalho e conclua. O app abre no final.
+
+Seus temas, configurações, estatísticas e o backup do Windows ficam em `%LOCALAPPDATA%\Atmosphere` e continuam
+valendo depois de instalar, atualizar ou trocar da versão .zip para a instalada.
+
+**Desinstalar:** *Configurações do Windows → Aplicativos → Aplicativos instalados → Atmosphere → Desinstalar*.
+O desinstalador fecha o app, restaura papel de parede, cores, modo, Office e VS Code a partir do backup, desliga o
+início automático e só então remove os arquivos.
+
+## Opção B: rodar o executável sem instalar (.zip)
 
 1. Copie a pasta `Atmosphere-win-x64` para onde quiser (ex.: `C:\Users\<você>\Apps\Atmosphere`).
 2. Execute `Atmosphere.exe`. Não precisa instalar .NET nem ser administrador.
@@ -45,11 +78,11 @@ desfazer tudo com um clique.
 
 A pasta `Themes` precisa ficar ao lado do `Atmosphere.exe`.
 
-**Desinstalar:** em Configurações do app, desligue "Iniciar com o Windows" e clique em
+Na versão .zip, para remover: em Configurações do app, desligue "Iniciar com o Windows" e clique em
 "Restaurar Windows original". Depois feche pelo menu da bandeja e apague a pasta do app e
-`%LOCALAPPDATA%\Atmosphere`.
+`%LOCALAPPDATA%\Atmosphere`. A atualização automática funciona também aqui (ela instala a versão com instalador).
 
-## Opção B: compilar a partir do código
+## Opção C: compilar a partir do código
 
 Requisitos: Windows 10/11 e o [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0).
 Visual Studio 2022 (carga ".NET desktop") ou VS Code com C# Dev Kit são opcionais.
@@ -57,7 +90,7 @@ Visual Studio 2022 (carga ".NET desktop") ou VS Code com C# Dev Kit são opciona
 ```powershell
 cd Atmosphere
 dotnet build                       # compila tudo
-dotnet test                        # 48 testes automatizados
+dotnet test                        # 66 testes automatizados
 dotnet run --project src/Atmosphere.App
 ```
 
@@ -68,6 +101,15 @@ dotnet publish src/Atmosphere.App -c Release -r win-x64 --self-contained true `
   -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true `
   -p:EnableCompressionInSingleFile=true -o publish
 ```
+
+Gerar o instalador (precisa do [NSIS 3](https://nsis.sourceforge.io)):
+
+```powershell
+makensis -DVERSION=0.3.0 -DSRCDIR=..\publish -DOUTFILE=Atmosphere-Setup-0.3.0.exe installer\atmosphere.nsi
+```
+
+Para a atualização automática encontrar uma versão nova, publique um release no GitHub com a tag
+`atmosphere-vX.Y.Z`, anexe `Atmosphere-Setup-X.Y.Z.exe` e escreva nas notas a linha `SHA256: <hash do instalador>`.
 
 ## Roteiro de teste manual (Fase 1)
 
@@ -110,6 +152,21 @@ Faça antes um print de **Configurações → Personalização → Cores** e da 
 20. **Widget.** Em *Configurações*, ligue o widget, arraste para um canto, feche e abra o app: ele volta no mesmo lugar.
 21. **Voltar ao padrão.** Em *Configurações → Backup do seu PC*, confira a miniatura do seu papel de parede original e
     clique em *Voltar ao padrão do meu PC*: Windows, Office e VS Code voltam a ser como eram.
+
+### Testes da v0.3
+
+22. **Instalar.** Feche a versão .zip e rode o `Atmosphere-Setup-0.3.0.exe`. Confira o atalho no menu Iniciar,
+    o app em *Aplicativos instalados* e que seus temas/backup continuam lá.
+23. **Boas-vindas.** Em *Configurações → Ver a tela de boas-vindas de novo*, escolha um ambiente pela tela.
+24. **Atalhos.** Com a janela fechada (só na bandeja), use Ctrl+Alt+Page Down duas vezes, Ctrl+Alt+S e Ctrl+Alt+P.
+25. **Agenda.** Em *Agenda e atalhos*, crie uma regra para daqui a 2 minutos com outro ambiente e ligue a agenda.
+    Ao chegar o horário o ambiente troca sozinho.
+26. **Criar tema.** *Ambientes → Criar tema → Escolher imagem* (uma foto sua). As cores são sugeridas pela imagem.
+    Ajuste o nome, uma cor e dois sons, salve e aplique.
+27. **Exportar/importar.** Selecione seu tema → *Exportar / compartilhar*. Exclua o tema e dê dois cliques no arquivo
+    `.atmosphere`: ele volta para a biblioteca.
+28. **Atualização.** *Configurações → Procurar agora* deve dizer que você está na versão mais recente.
+29. **Desinstalar.** Aplique um ambiente e desinstale pelo Windows: papel de parede e cores voltam ao original.
 
 Se algo falhar, o motivo aparece no status e no Histórico. Erros técnicos ficam em
 `%LOCALAPPDATA%\Atmosphere\Logs\atmosphere.log`.

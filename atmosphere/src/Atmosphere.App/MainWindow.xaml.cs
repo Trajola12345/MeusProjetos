@@ -21,6 +21,12 @@ public partial class MainWindow : Window
                 : MessageBox.Show(text, title, MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No, MessageBoxOptions.DefaultDesktopOnly))
             == MessageBoxResult.Yes;
 
+        vm.OpenEditor = editor =>
+        {
+            if (!IsVisible) Show();
+            return new ThemeEditorWindow(editor) { Owner = this }.ShowDialog() == true;
+        };
+
         SourceInitialized += (_, _) => ApplyRoundedCorners();
         StateChanged += (_, _) =>
         {

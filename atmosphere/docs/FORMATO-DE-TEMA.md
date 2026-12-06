@@ -66,3 +66,10 @@ Comentários `//` e vírgulas finais são aceitos.
 Um tema inválido não é carregado. O motivo aparece na tela **Ambientes** ("Alguns temas não foram
 carregados") e no log. Regras: campos obrigatórios, cores `#RRGGBB`, `fit` e `mode` conhecidos,
 imagem existente e **dentro** da pasta do tema.
+
+## Compartilhar: arquivo `.atmosphere`
+
+Um arquivo `.atmosphere` é simplesmente a pasta do tema compactada em zip (com `theme.json` na raiz ou dentro de
+uma única pasta). No app: *Exportar / compartilhar* gera o arquivo; *Importar* (ou dois cliques no arquivo, com o
+app instalado) valida e copia o tema para `%LOCALAPPDATA%\Atmosphere\Themes`. Também dá para criar o tema pelo
+*Criar tema*, sem editar JSON.

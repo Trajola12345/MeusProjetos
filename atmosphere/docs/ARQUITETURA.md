@@ -124,7 +124,8 @@ Atmosphere/
 Dados do usuário: %LOCALAPPDATA%\Atmosphere\
 ├─ atmosphere.db                  configurações, backup do Windows original, histórico
 ├─ Backup\                        cópia do(s) papel(éis) de parede originais
-├─ Themes\                        temas do usuário (sobrepõem os incluídos com mesmo id)
+├─ Themes\                        temas do usuário (criados no editor ou importados)
+├─ Inbox\                         pedidos de uma 2ª execução (abrir .atmosphere, fechar para atualizar)
 └─ Logs\atmosphere.log            erros técnicos
 ```
 
@@ -134,9 +135,9 @@ Dados do usuário: %LOCALAPPDATA%\Atmosphere\
 |---|---|---|
 | **1 — Fundação** | App com interface, bandeja, 4 temas, aplicar/restaurar papel de parede, modo e cores, SQLite, histórico, iniciar com Windows | **Entregue (v0.1.0)** |
 | **2 — Ambientação + integrações** | Sons e mixer, silenciar em chamadas, Office/Chrome/Edge/VS Code, Pomodoro, modo foco, estatísticas, widget | **Entregue (v0.2.0)** |
-| ~~2 — Ambientação~~ | Motor de áudio (NAudio) com mixer por canal, sons e música por tema, mudo em chamadas, widgets de relógio/Pomodoro/tarefas, sons do sistema, áudio dos 4 temas | Próxima |
-| 3 — Integrações | Office (tema da UI), Chrome/Edge (extensão de tema gerada), VS Code, perfis contextuais (Estudar, Programar, Descansar, Jogar) | |
-| 4 — Expansão | Papel de parede animado, tela de bloqueio, importar/exportar `.atmosphere` (zip), troca por horário, plugins | |
+| **3 — Distribuição + automação** | Instalador por usuário, atualização automática pelo GitHub, agenda por horário, atalhos globais, editor de temas, importar/exportar `.atmosphere`, boas-vindas | **Entregue (v0.3.0)** |
+| 4 — Expansão | 16 temas novos (incluindo um bem rosa) com sons novos | Próxima (v0.4) |
+| Depois | Papel de parede animado, tela de bloqueio, perfis contextuais, plugins | |
 
 ## 8. Backup e restauração (v0.2)
 
@@ -158,3 +159,34 @@ chuva = leito de ruído rosa + milhares de gotas com timbres diferentes; mar = o
 subida/quebra/escoamento em duas faixas estéreo; tempestade = chuva forte + vento + trovões com vários
 "rolos"; lareira = chama grave + estalos em rajadas; etc. Vantagens: nenhum direito autoral, nenhum
 arquivo grande, não repete, ~1–3% de CPU por som. `tools/SoundPreview` grava os sons em WAV para ouvir.
+
+## 10. Instalação e atualização (v0.3)
+
+- **Instalador (NSIS, `installer/atmosphere.nsi`)**: instala em `%LOCALAPPDATA%\Programs\Atmosphere`, sem administrador
+  (`RequestExecutionLevel user`). Grava apenas em `HKCU`: entrada de desinstalação, associação de `.atmosphere`
+  (`HKCU\Software\Classes`) e, se o início automático já estava ligado, atualiza o caminho na chave Run.
+- **Desinstalação**: fecha o app (`Atmosphere.exe --quit`), roda `Atmosphere.exe --uninstall` (restaura o Windows a
+  partir do backup, religa notificações, remove o início automático) e só então apaga os arquivos. Os dados do usuário
+  só são apagados se a restauração deu certo e o usuário pedir.
+- **Atualização**: `GET https://api.github.com/repos/Trajola12345/MeusProjetos/releases` (anônimo, sem dados do usuário),
+  no máximo 1 vez a cada 20 h. Considera tags `atmosphere-vX.Y.Z` não-rascunho e não-prévia, com o anexo
+  `Atmosphere-Setup-*.exe` e a linha `SHA256: …` nas notas. Só instala após o clique do usuário; baixa, confere o
+  SHA-256 e executa `Setup.exe /S /UPDATE`, que fecha o app, atualiza e abre de novo.
+- **Sem assinatura digital** (decisão de 6/12/2026): o SmartScreen avisa na primeira execução. A conferência por SHA-256
+  garante que a atualização é exatamente o arquivo publicado no repositório.
+
+## 11. Agenda e atalhos (v0.3)
+
+- `ThemeScheduler` (Core, testado): a regra vigente é a última cujo horário já passou (olhando até 7 dias para trás);
+  só dispara quando a regra vigente muda, então trocas manuais são respeitadas. Durante um Pomodoro que troca
+  ambientes, a agenda espera.
+- Atalhos via `RegisterHotKey` numa janela de mensagens invisível. Evitamos Ctrl+Alt+setas, que em muitos PCs com
+  vídeo Intel giram a tela. Combinações recusadas pelo Windows aparecem como "em uso por outro programa".
+
+## 12. Editor de temas e arquivos .atmosphere (v0.3)
+
+- O editor grava em `%LOCALAPPDATA%\Atmosphere\Themes\<id>`, montando o tema numa pasta temporária, validando com
+  as mesmas regras do carregamento e só então substituindo. Temas incluídos nunca são alterados: viram uma cópia.
+- A paleta sugerida vem de um k-means (k=6) sobre a imagem reduzida a 64 px (`PaletteExtractor`).
+- `.atmosphere` é a pasta do tema em zip. A importação limita tamanho (300 MB) e quantidade de itens, bloqueia caminhos
+  que saiam da pasta (zip-slip) e valida o tema antes de copiar para a biblioteca.
