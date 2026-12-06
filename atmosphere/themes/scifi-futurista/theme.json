@@ -64,5 +64,11 @@
     "vscode": {
       "colorTheme": "Abyss"
     }
+  },
+  "i18n": {
+    "en": {
+      "name": "Sci-Fi — Futuristic",
+      "description": "Deep space, a planet horizon and a glowing grid. Modern, dark and high-tech."
+    }
   }
 }

@@ -64,5 +64,11 @@
     "vscode": {
       "colorTheme": "Kimbie Dark"
     }
+  },
+  "i18n": {
+    "en": {
+      "name": "Dark Academia — Library",
+      "description": "Wooden shelves, old books and warm lamplight. Elegant, sober and welcoming."
+    }
   }
 }

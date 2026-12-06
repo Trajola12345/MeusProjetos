@@ -63,5 +63,11 @@
     "vscode": {
       "colorTheme": "Default Dark Modern"
     }
+  },
+  "i18n": {
+    "en": {
+      "name": "Rain on the window",
+      "description": "Drops running down the glass and blurred city lights outside. A cozy night to study."
+    }
   }
 }

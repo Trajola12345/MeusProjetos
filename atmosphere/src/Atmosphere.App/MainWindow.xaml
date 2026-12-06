@@ -1,10 +1,11 @@
 <Window x:Class="Atmosphere.App.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="clr-namespace:Atmosphere.App.Services"
         xmlns:vm="clr-namespace:Atmosphere.App.ViewModels"
         xmlns:conv="clr-namespace:Atmosphere.App.Converters"
         xmlns:views="clr-namespace:Atmosphere.App.Views"
-        Title="Atmosphere" Width="1240" Height="800" MinWidth="1020" MinHeight="660"
+        Title="{l:T s0001}" Width="1240" Height="800" MinWidth="1020" MinHeight="660"
         WindowStartupLocation="CenterScreen" WindowStyle="None" ResizeMode="CanResize"
         Background="{DynamicResource BgBrush}" Foreground="{DynamicResource TextBrush}"
         FontFamily="{StaticResource UiFont}" FontSize="14"
@@ -35,7 +36,7 @@
             <DockPanel Margin="22,18,22,22">
                 <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="2,0,0,0">
                     <Image Source="pack://application:,,,/Assets/logo.png" Width="22" Height="22" RenderOptions.BitmapScalingMode="HighQuality" Margin="0,0,10,0" />
-                    <TextBlock Text="Atmosphere" FontFamily="{StaticResource DisplayFont}" FontSize="17" FontWeight="SemiBold" VerticalAlignment="Center" />
+                    <TextBlock Text="{l:T s0001}" FontFamily="{StaticResource DisplayFont}" FontSize="17" FontWeight="SemiBold" VerticalAlignment="Center" />
                 </StackPanel>
 
                 <StackPanel DockPanel.Dock="Top" Margin="2,40,0,0">
@@ -45,7 +46,7 @@
 
                 <Border DockPanel.Dock="Top" Margin="0,32,0,0" Padding="14,12" CornerRadius="12" Background="{DynamicResource Surface2Brush}">
                     <StackPanel>
-                        <TextBlock Text="AMBIENTE ATIVO" Style="{StaticResource Caption}" />
+                        <TextBlock Text="{l:T s0002}" Style="{StaticResource Caption}" />
                         <TextBlock Text="{Binding ActiveThemeName}" FontWeight="SemiBold" Margin="0,4,0,0" TextWrapping="Wrap" />
                     </StackPanel>
                 </Border>
@@ -55,49 +56,49 @@
                                  IsChecked="{Binding Page, Converter={StaticResource PageBool}, ConverterParameter=themes}">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="&#xE771;" FontFamily="{StaticResource IconFont}" Margin="0,0,12,0" VerticalAlignment="Center" />
-                            <TextBlock Text="Ambientes" />
+                            <TextBlock Text="{l:T s0003}" />
                         </StackPanel>
                     </RadioButton>
                     <RadioButton Style="{StaticResource NavButton}" GroupName="nav"
                                  IsChecked="{Binding Page, Converter={StaticResource PageBool}, ConverterParameter=sounds}">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="&#xE8D6;" FontFamily="{StaticResource IconFont}" Margin="0,0,12,0" VerticalAlignment="Center" />
-                            <TextBlock Text="Sons" />
+                            <TextBlock Text="{l:T s0004}" />
                         </StackPanel>
                     </RadioButton>
                     <RadioButton Style="{StaticResource NavButton}" GroupName="nav"
                                  IsChecked="{Binding Page, Converter={StaticResource PageBool}, ConverterParameter=focus}">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="&#xE916;" FontFamily="{StaticResource IconFont}" Margin="0,0,12,0" VerticalAlignment="Center" />
-                            <TextBlock Text="Foco" />
+                            <TextBlock Text="{l:T s0005}" />
                         </StackPanel>
                     </RadioButton>
                     <RadioButton Style="{StaticResource NavButton}" GroupName="nav"
                                  IsChecked="{Binding Page, Converter={StaticResource PageBool}, ConverterParameter=apps}">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="&#xE71D;" FontFamily="{StaticResource IconFont}" Margin="0,0,12,0" VerticalAlignment="Center" />
-                            <TextBlock Text="Aplicativos" />
+                            <TextBlock Text="{l:T s0006}" />
                         </StackPanel>
                     </RadioButton>
                     <RadioButton Style="{StaticResource NavButton}" GroupName="nav"
                                  IsChecked="{Binding Page, Converter={StaticResource PageBool}, ConverterParameter=automation}">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="&#xE823;" FontFamily="{StaticResource IconFont}" Margin="0,0,12,0" VerticalAlignment="Center" />
-                            <TextBlock Text="Agenda e atalhos" />
+                            <TextBlock Text="{l:T s0007}" />
                         </StackPanel>
                     </RadioButton>
                     <RadioButton Style="{StaticResource NavButton}" GroupName="nav"
                                  IsChecked="{Binding Page, Converter={StaticResource PageBool}, ConverterParameter=history}">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="&#xE81C;" FontFamily="{StaticResource IconFont}" Margin="0,0,12,0" VerticalAlignment="Center" />
-                            <TextBlock Text="Histórico" />
+                            <TextBlock Text="{l:T s0008}" />
                         </StackPanel>
                     </RadioButton>
                     <RadioButton Style="{StaticResource NavButton}" GroupName="nav"
                                  IsChecked="{Binding Page, Converter={StaticResource PageBool}, ConverterParameter=settings}">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="&#xE713;" FontFamily="{StaticResource IconFont}" Margin="0,0,12,0" VerticalAlignment="Center" />
-                            <TextBlock Text="Configurações" />
+                            <TextBlock Text="{l:T s0009}" />
                         </StackPanel>
                     </RadioButton>
                 </StackPanel>
@@ -116,9 +117,9 @@
             </Grid.RowDefinitions>
 
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top">
-                <Button Style="{StaticResource CaptionButton}" Content="&#xE921;" Click="Minimize_Click" WindowChrome.IsHitTestVisibleInChrome="True" ToolTip="Minimizar" />
-                <Button x:Name="MaxButton" Style="{StaticResource CaptionButton}" Content="&#xE922;" Click="Maximize_Click" WindowChrome.IsHitTestVisibleInChrome="True" ToolTip="Maximizar" />
-                <Button Style="{StaticResource CloseCaptionButton}" Content="&#xE8BB;" Click="Close_Click" WindowChrome.IsHitTestVisibleInChrome="True" ToolTip="Fechar" />
+                <Button Style="{StaticResource CaptionButton}" Content="&#xE921;" Click="Minimize_Click" WindowChrome.IsHitTestVisibleInChrome="True" ToolTip="{l:T s0010}" />
+                <Button x:Name="MaxButton" Style="{StaticResource CaptionButton}" Content="&#xE922;" Click="Maximize_Click" WindowChrome.IsHitTestVisibleInChrome="True" ToolTip="{l:T s0011}" />
+                <Button Style="{StaticResource CloseCaptionButton}" Content="&#xE8BB;" Click="Close_Click" WindowChrome.IsHitTestVisibleInChrome="True" ToolTip="{l:T s0012}" />
             </StackPanel>
 
             <!-- Página: Ambientes -->
@@ -145,7 +146,7 @@
 
                             <Border HorizontalAlignment="Left" VerticalAlignment="Top" Margin="22" Padding="10,4" CornerRadius="8"
                                     Background="#99000000" Visibility="{Binding SelectedIsActive, Converter={StaticResource BoolToVis}}">
-                                <TextBlock Text="● Ativo agora" Foreground="White" FontSize="12" FontWeight="SemiBold" />
+                                <TextBlock Text="{l:T s0013}" Foreground="White" FontSize="12" FontWeight="SemiBold" />
                             </Border>
 
                             <Grid VerticalAlignment="Bottom" Margin="30,0,30,26">
@@ -174,7 +175,7 @@
                                         Command="{Binding ApplySelectedCommand}">
                                     <StackPanel Orientation="Horizontal">
                                         <TextBlock Text="&#xE790;" FontFamily="{StaticResource IconFont}" Margin="0,0,10,0" VerticalAlignment="Center" />
-                                        <TextBlock Text="Aplicar ambiente" />
+                                        <TextBlock Text="{l:T s0014}" />
                                     </StackPanel>
                                 </Button>
                             </Grid>
@@ -189,17 +190,17 @@
                                 <TextBlock Text="{Binding EditLabel}" />
                             </StackPanel>
                         </Button>
-                        <Button Style="{StaticResource GhostButton}" Command="{Binding ExportThemeCommand}" Margin="0,0,8,0" ToolTip="Salvar como arquivo .atmosphere para enviar a outra pessoa">
+                        <Button Style="{StaticResource GhostButton}" Command="{Binding ExportThemeCommand}" Margin="0,0,8,0" ToolTip="{l:T s0015}">
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Text="&#xE72D;" FontFamily="{StaticResource IconFont}" Margin="0,0,8,0" VerticalAlignment="Center" />
-                                <TextBlock Text="Exportar / compartilhar" />
+                                <TextBlock Text="{l:T s0016}" />
                             </StackPanel>
                         </Button>
                         <Button Style="{StaticResource GhostButton}" Command="{Binding DeleteThemeCommand}"
                                 Visibility="{Binding SelectedIsUserTheme, Converter={StaticResource BoolToVis}}">
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Text="&#xE74D;" FontFamily="{StaticResource IconFont}" Margin="0,0,8,0" VerticalAlignment="Center" />
-                                <TextBlock Text="Excluir" />
+                                <TextBlock Text="{l:T s0017}" />
                             </StackPanel>
                         </Button>
                     </WrapPanel>
@@ -230,9 +231,9 @@
                                     </TextBlock>
                                 </Button>
                                 <StackPanel Grid.Column="1" Margin="14,0,0,0" VerticalAlignment="Center">
-                                    <TextBlock Text="Sons ambientes" FontWeight="SemiBold" />
+                                    <TextBlock Text="{l:T s0018}" FontWeight="SemiBold" />
                                     <TextBlock Text="{Binding Mixer.ActiveSummary}" Foreground="{DynamicResource MutedBrush}" FontSize="12" TextTrimming="CharacterEllipsis" />
-                                    <Slider Value="{Binding Mixer.MasterVolume}" Margin="0,6,0,0" ToolTip="Volume geral" />
+                                    <Slider Value="{Binding Mixer.MasterVolume}" Margin="0,6,0,0" ToolTip="{l:T s0019}" />
                                 </StackPanel>
                             </Grid>
                         </Border>
@@ -257,7 +258,7 @@
                                 </Button>
                                 <StackPanel Grid.Column="1" Margin="14,0,0,0" VerticalAlignment="Center">
                                     <TextBlock Text="{Binding Focus.PhaseLabel}" FontWeight="SemiBold" />
-                                    <TextBlock Text="{Binding Focus.TodayLabel, StringFormat='Hoje: {0} de foco'}" Foreground="{DynamicResource MutedBrush}" FontSize="12" />
+                                    <TextBlock Text="{Binding Focus.TodayFocusLabel}" Foreground="{DynamicResource MutedBrush}" FontSize="12" />
                                 </StackPanel>
                                 <TextBlock Grid.Column="2" Text="{Binding Focus.Remaining}" FontFamily="{StaticResource DisplayFont}" FontSize="30" FontWeight="Light" VerticalAlignment="Center" />
                             </Grid>
@@ -267,21 +268,21 @@
                     <!-- Biblioteca de ambientes -->
                     <DockPanel Margin="0,30,0,14">
                         <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
-                            <Button Style="{StaticResource GhostButton}" Command="{Binding NewThemeCommand}" Margin="0,0,8,0" ToolTip="Monte um ambiente com a sua imagem, cores e sons">
+                            <Button Style="{StaticResource GhostButton}" Command="{Binding NewThemeCommand}" Margin="0,0,8,0" ToolTip="{l:T s0020}">
                                 <StackPanel Orientation="Horizontal">
                                     <TextBlock Text="&#xE710;" FontFamily="{StaticResource IconFont}" Margin="0,0,8,0" VerticalAlignment="Center" />
-                                    <TextBlock Text="Criar tema" />
+                                    <TextBlock Text="{l:T s0021}" />
                                 </StackPanel>
                             </Button>
-                            <Button Style="{StaticResource GhostButton}" Command="{Binding ImportThemeCommand}" Margin="0,0,8,0" ToolTip="Abrir um arquivo .atmosphere">
+                            <Button Style="{StaticResource GhostButton}" Command="{Binding ImportThemeCommand}" Margin="0,0,8,0" ToolTip="{l:T s0022}">
                                 <StackPanel Orientation="Horizontal">
                                     <TextBlock Text="&#xE8B5;" FontFamily="{StaticResource IconFont}" Margin="0,0,8,0" VerticalAlignment="Center" />
-                                    <TextBlock Text="Importar" />
+                                    <TextBlock Text="{l:T s0023}" />
                                 </StackPanel>
                             </Button>
-                            <Button Style="{StaticResource GhostButton}" Content="Recarregar" Command="{Binding ReloadThemesCommand}" />
+                            <Button Style="{StaticResource GhostButton}" Content="{l:T s0024}" Command="{Binding ReloadThemesCommand}" />
                         </StackPanel>
-                        <TextBlock Text="Ambientes" Style="{StaticResource SectionTitle}" VerticalAlignment="Center" />
+                        <TextBlock Text="{l:T s0003}" Style="{StaticResource SectionTitle}" VerticalAlignment="Center" />
                     </DockPanel>
 
                     <ItemsControl ItemsSource="{Binding Themes}">
@@ -301,7 +302,7 @@
                                                 </Border.Background>
                                                 <Border HorizontalAlignment="Right" VerticalAlignment="Top" Margin="8" Padding="8,2" CornerRadius="6" Background="#AA000000"
                                                         Visibility="{Binding IsActive, Converter={StaticResource BoolToVis}}">
-                                                    <TextBlock Text="Ativo" Foreground="White" FontSize="11" FontWeight="SemiBold" />
+                                                    <TextBlock Text="{l:T s0025}" Foreground="White" FontSize="11" FontWeight="SemiBold" />
                                                 </Border>
                                             </Border>
                                         </Border>
@@ -321,7 +322,7 @@
                     <!-- Problemas ao carregar temas -->
                     <Border Style="{StaticResource Card}" Margin="0,4,0,16" Visibility="{Binding HasThemeProblems, Converter={StaticResource BoolToVis}}">
                         <StackPanel>
-                            <TextBlock Text="Alguns temas não foram carregados" FontWeight="SemiBold" />
+                            <TextBlock Text="{l:T s0026}" FontWeight="SemiBold" />
                             <ItemsControl ItemsSource="{Binding ThemeProblems}" Margin="0,8,0,0">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate><TextBlock Text="{Binding}" Foreground="{DynamicResource MutedBrush}" FontSize="12" TextWrapping="Wrap" Margin="0,2" /></DataTemplate>
@@ -337,11 +338,11 @@
                                 <Button DockPanel.Dock="Right" Style="{StaticResource GhostButton}" Command="{Binding RestoreCommand}">
                                     <StackPanel Orientation="Horizontal">
                                         <TextBlock Text="&#xE777;" FontFamily="{StaticResource IconFont}" Margin="0,0,8,0" VerticalAlignment="Center" />
-                                        <TextBlock Text="Restaurar Windows original" />
+                                        <TextBlock Text="{l:T s0027}" />
                                     </StackPanel>
                                 </Button>
                                 <StackPanel>
-                                    <TextBlock Text="Status do Windows" Style="{StaticResource SectionTitle}" FontSize="17" />
+                                    <TextBlock Text="{l:T s0028}" Style="{StaticResource SectionTitle}" FontSize="17" />
                                     <TextBlock Text="{Binding BaselineInfo}" Foreground="{DynamicResource MutedBrush}" FontSize="12" Margin="0,4,0,0" />
                                 </StackPanel>
                             </DockPanel>
@@ -385,8 +386,8 @@
                     <RowDefinition Height="*" />
                 </Grid.RowDefinitions>
                 <StackPanel>
-                    <TextBlock Text="Histórico de alterações" Style="{StaticResource SectionTitle}" />
-                    <TextBlock Text="Tudo o que o Atmosphere mudou no Windows fica registrado aqui (últimas 200 entradas)." Foreground="{DynamicResource MutedBrush}" Margin="0,6,0,18" />
+                    <TextBlock Text="{l:T s0029}" Style="{StaticResource SectionTitle}" />
+                    <TextBlock Text="{l:T s0030}" Foreground="{DynamicResource MutedBrush}" Margin="0,6,0,18" />
                 </StackPanel>
                 <Border Grid.Row="1" Style="{StaticResource Card}" Padding="8">
                     <ScrollViewer VerticalScrollBarVisibility="Auto">
@@ -423,59 +424,68 @@
             <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto"
                           Visibility="{Binding Page, Converter={StaticResource PageVis}, ConverterParameter=settings}">
                 <StackPanel Margin="36,0,36,36" MaxWidth="820" HorizontalAlignment="Left">
-                    <TextBlock Text="Configurações" Style="{StaticResource SectionTitle}" Margin="0,0,0,18" />
+                    <TextBlock Text="{l:T s0009}" Style="{StaticResource SectionTitle}" Margin="0,0,0,18" />
 
                     <Border Style="{StaticResource Card}">
                         <StackPanel>
+                            <Grid>
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="{l:T s0156}" />
+                                    <TextBlock Text="{l:T s0157}" Foreground="{DynamicResource MutedBrush}" FontSize="12" />
+                                </StackPanel>
+                                <ComboBox Grid.Column="1" Width="250" VerticalAlignment="Center" ItemsSource="{Binding LanguageOptions}" SelectedItem="{Binding Language}" DisplayMemberPath="Label" />
+                            </Grid>
+                            <Separator Margin="0,14" Background="{DynamicResource LineBrush}" />
                             <CheckBox Style="{StaticResource Toggle}" IsChecked="{Binding ConfirmBeforeApply}">
                                 <StackPanel>
-                                    <TextBlock Text="Pedir confirmação antes de aplicar um ambiente" />
-                                    <TextBlock Text="Mostra o que será alterado antes de mudar o Windows." Foreground="{DynamicResource MutedBrush}" FontSize="12" />
+                                    <TextBlock Text="{l:T s0031}" />
+                                    <TextBlock Text="{l:T s0032}" Foreground="{DynamicResource MutedBrush}" FontSize="12" />
                                 </StackPanel>
                             </CheckBox>
                             <Separator Margin="0,14" Background="{DynamicResource LineBrush}" />
                             <CheckBox Style="{StaticResource Toggle}" IsChecked="{Binding StartWithWindows}">
                                 <StackPanel>
-                                    <TextBlock Text="Iniciar com o Windows" />
-                                    <TextBlock Text="Abre minimizado na bandeja do sistema ao entrar na sua conta." Foreground="{DynamicResource MutedBrush}" FontSize="12" />
+                                    <TextBlock Text="{l:T s0033}" />
+                                    <TextBlock Text="{l:T s0034}" Foreground="{DynamicResource MutedBrush}" FontSize="12" />
                                 </StackPanel>
                             </CheckBox>
                             <Separator Margin="0,14" Background="{DynamicResource LineBrush}" />
                             <CheckBox Style="{StaticResource Toggle}" IsChecked="{Binding CloseToTray}">
                                 <StackPanel>
-                                    <TextBlock Text="Ao fechar a janela, continuar na bandeja" />
-                                    <TextBlock Text="Para sair de vez, use o menu do ícone na bandeja." Foreground="{DynamicResource MutedBrush}" FontSize="12" />
+                                    <TextBlock Text="{l:T s0035}" />
+                                    <TextBlock Text="{l:T s0036}" Foreground="{DynamicResource MutedBrush}" FontSize="12" />
                                 </StackPanel>
                             </CheckBox>
                             <Separator Margin="0,14" Background="{DynamicResource LineBrush}" />
                             <CheckBox Style="{StaticResource Toggle}" IsChecked="{Binding ShowWidget}">
                                 <StackPanel>
-                                    <TextBlock Text="Mostrar widget flutuante" />
-                                    <TextBlock Text="Relógio, Pomodoro, sons e ambiente ativo numa janelinha que você arrasta para onde quiser." Foreground="{DynamicResource MutedBrush}" FontSize="12" />
+                                    <TextBlock Text="{l:T s0037}" />
+                                    <TextBlock Text="{l:T s0038}" Foreground="{DynamicResource MutedBrush}" FontSize="12" />
                                 </StackPanel>
                             </CheckBox>
                             <Separator Margin="0,14" Background="{DynamicResource LineBrush}" />
                             <CheckBox Style="{StaticResource Toggle}" IsChecked="{Binding WidgetTopmost}">
-                                <TextBlock Text="Widget sempre por cima das outras janelas" />
+                                <TextBlock Text="{l:T s0039}" />
                             </CheckBox>
                         </StackPanel>
                     </Border>
 
-                    <TextBlock Text="Atualizações" Style="{StaticResource SectionTitle}" FontSize="17" Margin="0,28,0,12" />
+                    <TextBlock Text="{l:T s0040}" Style="{StaticResource SectionTitle}" FontSize="17" Margin="0,28,0,12" />
                     <Border Style="{StaticResource Card}">
                         <StackPanel>
                             <CheckBox Style="{StaticResource Toggle}" IsChecked="{Binding AutoCheckUpdates}">
                                 <StackPanel>
-                                    <TextBlock Text="Procurar atualizações automaticamente" />
-                                    <TextBlock Text="Uma consulta por dia à página pública do projeto no GitHub. Nenhum dado seu é enviado; a instalação só acontece quando você clicar." Foreground="{DynamicResource MutedBrush}" FontSize="12" TextWrapping="Wrap" />
+                                    <TextBlock Text="{l:T s0041}" />
+                                    <TextBlock Text="{l:T s0042}" Foreground="{DynamicResource MutedBrush}" FontSize="12" TextWrapping="Wrap" />
                                 </StackPanel>
                             </CheckBox>
                             <Separator Margin="0,14" Background="{DynamicResource LineBrush}" />
                             <DockPanel>
                                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                                    <Button Style="{StaticResource PrimaryButton}" Content="Atualizar agora" Command="{Binding InstallUpdateCommand}" Margin="0,0,8,0"
+                                    <Button Style="{StaticResource PrimaryButton}" Content="{l:T s0043}" Command="{Binding InstallUpdateCommand}" Margin="0,0,8,0"
                                             Visibility="{Binding AvailableUpdate, Converter={StaticResource NullVis}}" />
-                                    <Button Style="{StaticResource GhostButton}" Content="Procurar agora" Command="{Binding CheckUpdatesCommand}" />
+                                    <Button Style="{StaticResource GhostButton}" Content="{l:T s0044}" Command="{Binding CheckUpdatesCommand}" />
                                 </StackPanel>
                                 <StackPanel VerticalAlignment="Center">
                                     <TextBlock Text="{Binding Version}" />
@@ -483,11 +493,11 @@
                                 </StackPanel>
                             </DockPanel>
                             <Separator Margin="0,14" Background="{DynamicResource LineBrush}" />
-                            <Button Style="{StaticResource GhostButton}" HorizontalAlignment="Left" Content="Ver a tela de boas-vindas de novo" Command="{Binding ShowWelcomeCommand}" />
+                            <Button Style="{StaticResource GhostButton}" HorizontalAlignment="Left" Content="{l:T s0045}" Command="{Binding ShowWelcomeCommand}" />
                         </StackPanel>
                     </Border>
 
-                    <TextBlock Text="Backup do seu PC" Style="{StaticResource SectionTitle}" FontSize="17" Margin="0,28,0,12" />
+                    <TextBlock Text="{l:T s0046}" Style="{StaticResource SectionTitle}" FontSize="17" Margin="0,28,0,12" />
                     <Border Style="{StaticResource Card}">
                         <Grid>
                             <Grid.ColumnDefinitions>
@@ -510,34 +520,24 @@
                                     </ItemsControl.ItemTemplate>
                                 </ItemsControl>
                                 <WrapPanel>
-                                    <Button Style="{StaticResource PrimaryButton}" Content="Voltar ao padrão do meu PC" Command="{Binding RestoreCommand}" Margin="0,0,8,0" />
-                                    <Button Style="{StaticResource GhostButton}" Content="Abrir pasta do backup" Command="{Binding OpenBackupCommand}" />
+                                    <Button Style="{StaticResource PrimaryButton}" Content="{l:T s0047}" Command="{Binding RestoreCommand}" Margin="0,0,8,0" />
+                                    <Button Style="{StaticResource GhostButton}" Content="{l:T s0048}" Command="{Binding OpenBackupCommand}" />
                                 </WrapPanel>
                             </StackPanel>
                         </Grid>
                     </Border>
 
-                    <TextBlock Text="Pastas" Style="{StaticResource SectionTitle}" FontSize="17" Margin="0,28,0,12" />
+                    <TextBlock Text="{l:T s0049}" Style="{StaticResource SectionTitle}" FontSize="17" Margin="0,28,0,12" />
                     <WrapPanel>
-                        <Button Style="{StaticResource GhostButton}" Content="Meus temas" Command="{Binding OpenUserThemesCommand}" Margin="0,0,8,8" />
-                        <Button Style="{StaticResource GhostButton}" Content="Temas incluídos" Command="{Binding OpenBuiltInThemesCommand}" Margin="0,0,8,8" />
-                        <Button Style="{StaticResource GhostButton}" Content="Dados, backup e logs" Command="{Binding OpenDataCommand}" Margin="0,0,8,8" />
+                        <Button Style="{StaticResource GhostButton}" Content="{l:T s0050}" Command="{Binding OpenUserThemesCommand}" Margin="0,0,8,8" />
+                        <Button Style="{StaticResource GhostButton}" Content="{l:T s0051}" Command="{Binding OpenBuiltInThemesCommand}" Margin="0,0,8,8" />
+                        <Button Style="{StaticResource GhostButton}" Content="{l:T s0052}" Command="{Binding OpenDataCommand}" Margin="0,0,8,8" />
                     </WrapPanel>
 
-                    <TextBlock Text="O que o Atmosphere altera nesta versão" Style="{StaticResource SectionTitle}" FontSize="17" Margin="0,28,0,12" />
+                    <TextBlock Text="{l:T s0053}" Style="{StaticResource SectionTitle}" FontSize="17" Margin="0,28,0,12" />
                     <Border Style="{StaticResource Card}">
                         <StackPanel>
-                            <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource MutedBrush}" LineHeight="22">
-                                • Papel de parede de todos os monitores (API oficial IDesktopWallpaper).<LineBreak />
-                                • Modo claro/escuro dos aplicativos e do sistema.<LineBreak />
-                                • Cor de destaque, cor em Iniciar/barra de tarefas e nas barras de título, transparência.<LineBreak />
-                                • Office, Chrome, Edge e VS Code (veja a tela Aplicativos) e as notificações durante o modo foco.<LineBreak />
-                                • Início automático com o Windows, só se você ligar (chave Run do seu usuário).<LineBreak />
-                                <LineBreak />
-                                Tudo é gravado apenas no seu perfil (HKEY_CURRENT_USER), sem administrador e sem tocar em arquivos do Windows.
-                                Antes da primeira mudança, o estado original é salvo; "Restaurar Windows original" devolve exatamente esses valores.
-                                Sons, Pomodoro e estatísticas funcionam 100% offline e nada sai do seu computador.
-                            </TextBlock>
+                            <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource MutedBrush}" LineHeight="22" Text="{l:T s0054}" />
                         </StackPanel>
                     </Border>
                 </StackPanel>
@@ -571,7 +571,7 @@
                     Visibility="{Binding ShowUpdateBanner, Converter={StaticResource BoolToVis}}">
                 <StackPanel>
                     <DockPanel>
-                        <Button DockPanel.Dock="Right" Style="{StaticResource BareButton}" Command="{Binding DismissUpdateCommand}" ToolTip="Agora não">
+                        <Button DockPanel.Dock="Right" Style="{StaticResource BareButton}" Command="{Binding DismissUpdateCommand}" ToolTip="{l:T s0055}">
                             <TextBlock Text="&#xE711;" FontFamily="{StaticResource IconFont}" FontSize="12" Foreground="{DynamicResource MutedBrush}" />
                         </Button>
                         <TextBlock Text="{Binding UpdateTitle}" FontWeight="SemiBold" />
@@ -581,8 +581,8 @@
                     <ProgressBar Height="4" Margin="0,8,0,0" Maximum="1" Value="{Binding UpdateProgress, Mode=OneWay}" Foreground="{DynamicResource AccentBrush}" Background="{DynamicResource Surface2Brush}" BorderThickness="0"
                                  Visibility="{Binding IsUpdating, Converter={StaticResource BoolToVis}}" />
                     <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
-                        <Button Style="{StaticResource PrimaryButton}" Content="Atualizar agora" Command="{Binding InstallUpdateCommand}" Margin="0,0,8,0" />
-                        <Button Style="{StaticResource GhostButton}" Content="Ver novidades" Command="{Binding OpenUpdatePageCommand}" />
+                        <Button Style="{StaticResource PrimaryButton}" Content="{l:T s0043}" Command="{Binding InstallUpdateCommand}" Margin="0,0,8,0" />
+                        <Button Style="{StaticResource GhostButton}" Content="{l:T s0056}" Command="{Binding OpenUpdatePageCommand}" />
                     </StackPanel>
                 </StackPanel>
             </Border>
@@ -590,7 +590,7 @@
             <!-- Indicador de trabalho -->
             <Border Grid.Row="0" Grid.RowSpan="3" Background="#55000000" Visibility="{Binding IsBusy, Converter={StaticResource BoolToVis}}">
                 <Border HorizontalAlignment="Center" VerticalAlignment="Center" Padding="24,16" CornerRadius="12" Background="{DynamicResource SurfaceBrush}">
-                    <TextBlock Text="Aplicando alterações no Windows…" />
+                    <TextBlock Text="{l:T s0057}" />
                 </Border>
             </Border>
         </Grid>
@@ -602,29 +602,29 @@
                     <StackPanel>
                         <StackPanel Orientation="Horizontal">
                             <Image Source="pack://application:,,,/Assets/logo.png" Width="34" Height="34" Margin="0,0,14,0" RenderOptions.BitmapScalingMode="HighQuality" />
-                            <TextBlock Text="Bem-vindo ao Atmosphere" FontFamily="{StaticResource DisplayFont}" FontSize="28" FontWeight="SemiBold" VerticalAlignment="Center" />
+                            <TextBlock Text="{l:T s0058}" FontFamily="{StaticResource DisplayFont}" FontSize="28" FontWeight="SemiBold" VerticalAlignment="Center" />
                         </StackPanel>
                         <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource MutedBrush}" Margin="0,12,0,20" FontSize="15"
-                                   Text="Ambientes completos para o seu Windows: papel de parede, cores, modo escuro, sons, Pomodoro e até Office, VS Code e navegadores no mesmo clima." />
+                                   Text="{l:T s0059}" />
                         <UniformGrid Columns="3" Margin="0,0,0,22">
                             <StackPanel Margin="0,0,18,0">
                                 <TextBlock Text="&#xE72E;" FontFamily="{StaticResource IconFont}" FontSize="22" Foreground="{DynamicResource AccentBrush}" />
-                                <TextBlock Text="Seguro" FontWeight="SemiBold" Margin="0,8,0,4" />
-                                <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource MutedBrush}" FontSize="12" Text="Antes da primeira mudança, o app guarda uma cópia do seu papel de parede e das suas cores. 'Voltar ao padrão do meu PC' desfaz tudo." />
+                                <TextBlock Text="{l:T s0060}" FontWeight="SemiBold" Margin="0,8,0,4" />
+                                <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource MutedBrush}" FontSize="12" Text="{l:T s0061}" />
                             </StackPanel>
                             <StackPanel Margin="0,0,18,0">
                                 <TextBlock Text="&#xE8D6;" FontFamily="{StaticResource IconFont}" FontSize="22" Foreground="{DynamicResource AccentBrush}" />
-                                <TextBlock Text="Sons e foco" FontWeight="SemiBold" Margin="0,8,0,4" />
-                                <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource MutedBrush}" FontSize="12" Text="Chuva, mar, tempestade, lareira e mais, criados na hora. Pomodoro com troca de ambiente e notificações silenciadas." />
+                                <TextBlock Text="{l:T s0062}" FontWeight="SemiBold" Margin="0,8,0,4" />
+                                <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource MutedBrush}" FontSize="12" Text="{l:T s0063}" />
                             </StackPanel>
                             <StackPanel>
                                 <TextBlock Text="&#xE765;" FontFamily="{StaticResource IconFont}" FontSize="22" Foreground="{DynamicResource AccentBrush}" />
-                                <TextBlock Text="Sempre à mão" FontWeight="SemiBold" Margin="0,8,0,4" />
-                                <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource MutedBrush}" FontSize="12" Text="Fica na bandeja perto do relógio. Ctrl+Alt+Page Down troca de ambiente, Ctrl+Alt+S liga os sons, Ctrl+Alt+P começa o Pomodoro." />
+                                <TextBlock Text="{l:T s0064}" FontWeight="SemiBold" Margin="0,8,0,4" />
+                                <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource MutedBrush}" FontSize="12" Text="{l:T s0065}" />
                             </StackPanel>
                         </UniformGrid>
 
-                        <TextBlock Text="Escolha um ambiente para começar" FontWeight="SemiBold" Margin="0,0,0,10" />
+                        <TextBlock Text="{l:T s0066}" FontWeight="SemiBold" Margin="0,0,0,10" />
                         <ItemsControl ItemsSource="{Binding Themes}">
                             <ItemsControl.ItemsPanel>
                                 <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
@@ -647,9 +647,9 @@
                         </ItemsControl>
 
                         <DockPanel Margin="0,10,0,0">
-                            <Button DockPanel.Dock="Right" Style="{StaticResource GhostButton}" Content="Só explorar por enquanto" Command="{Binding FinishWelcomeCommand}" />
+                            <Button DockPanel.Dock="Right" Style="{StaticResource GhostButton}" Content="{l:T s0067}" Command="{Binding FinishWelcomeCommand}" />
                             <CheckBox Style="{StaticResource Toggle}" IsChecked="{Binding StartWithWindows}" VerticalAlignment="Center">
-                                <TextBlock Text="Iniciar com o Windows (na bandeja)" />
+                                <TextBlock Text="{l:T s0068}" />
                             </CheckBox>
                         </DockPanel>
                     </StackPanel>

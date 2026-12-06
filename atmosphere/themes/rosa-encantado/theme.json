@@ -64,5 +64,11 @@
     "vscode": {
       "colorTheme": "Light+"
     }
+  },
+  "i18n": {
+    "en": {
+      "name": "Enchanted pink",
+      "description": "A pink sky with cotton-candy clouds, sparkles, little hearts and a field of flowers. Very pink!"
+    }
   }
 }

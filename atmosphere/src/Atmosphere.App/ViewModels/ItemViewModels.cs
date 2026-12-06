@@ -24,17 +24,17 @@ public sealed class ThemeCardViewModel : ObservableObject
 
         var w = package.Manifest.Windows;
         var parts = new List<string>();
-        if (package.WallpaperPath != null) parts.Add("papel de parede");
-        if (w != null && ThemeModeParser.TryParse(w.Mode, out var m) && m != ThemeMode.Keep) parts.Add(m == ThemeMode.Dark ? "modo escuro" : "modo claro");
-        if (w?.AccentColor != null) parts.Add($"destaque {w.AccentColor.ToUpperInvariant()}");
-        Changes = parts.Count == 0 ? "Não altera o Windows" : "Altera: " + string.Join(" · ", parts);
+        if (package.WallpaperPath != null) parts.Add(Loc.T("papel de parede"));
+        if (w != null && ThemeModeParser.TryParse(w.Mode, out var m) && m != ThemeMode.Keep) parts.Add(m == ThemeMode.Dark ? Loc.T("modo escuro") : Loc.T("modo claro"));
+        if (w?.AccentColor != null) parts.Add(Loc.F("destaque {0}", w.AccentColor.ToUpperInvariant()));
+        Changes = parts.Count == 0 ? Loc.T("Não altera o Windows") : Loc.T("Altera: ") + string.Join(" · ", parts);
     }
 
     public ThemePackage Package { get; }
     public string Id => Package.Id;
-    public string Name => Package.Name;
-    public string Description => Package.Manifest.Description;
-    public string Origin => Package.IsBuiltIn ? "Incluído" : "Seu tema";
+    public string Name => Loc.ThemeText(Package.Manifest, "name", Package.Name);
+    public string Description => Loc.ThemeText(Package.Manifest, "description", Package.Manifest.Description ?? "");
+    public string Origin => Package.IsBuiltIn ? Loc.T("Incluído") : Loc.T("Seu tema");
     public string Changes { get; }
     public IReadOnlyList<Brush> Swatches { get; }
 
@@ -72,9 +72,9 @@ public sealed class StatusItemViewModel
 {
     public StatusItemViewModel(string component, string state, string detail, string glyph, bool isProblem)
     {
-        Component = component;
+        Component = Loc.T(component);
         State = state;
-        Detail = detail;
+        Detail = Loc.T(detail);
         Glyph = glyph;
         IsProblem = isProblem;
     }
@@ -94,9 +94,9 @@ public sealed class ChangeItemViewModel
         When = r.At.LocalDateTime.ToString("dd/MM HH:mm:ss");
         What = r.Operation switch
         {
-            "apply" => $"Aplicar {themeName ?? r.ThemeId}",
-            "restore" => "Restaurar original",
-            "backup" => "Backup",
+            "apply" => Loc.F("Aplicar {0}", themeName ?? r.ThemeId),
+            "restore" => Loc.T("Restaurar original"),
+            "backup" => Loc.T("Backup"),
             _ => r.Operation,
         };
         Component = r.Component;

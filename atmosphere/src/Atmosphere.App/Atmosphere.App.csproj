@@ -21,6 +21,7 @@
   <ItemGroup>
     <Resource Include="Assets\atmosphere.ico" />
     <Resource Include="Assets\logo.png" />
+    <Resource Include="Strings\*.json" />
     <!-- Temas embutidos: copiados para a pasta Themes ao lado do executável. -->
     <None Include="..\..\themes\**\*" LinkBase="Themes" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>

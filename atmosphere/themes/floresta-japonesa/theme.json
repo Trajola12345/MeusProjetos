@@ -67,5 +67,11 @@
     "vscode": {
       "colorTheme": "Quiet Light"
     }
+  },
+  "i18n": {
+    "en": {
+      "name": "Japanese forest",
+      "description": "Tall bamboo with filtered light, a stone path and a stone lantern. Green and peaceful."
+    }
   }
 }

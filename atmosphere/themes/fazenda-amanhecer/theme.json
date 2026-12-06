@@ -63,5 +63,11 @@
     "vscode": {
       "colorTheme": "Light+"
     }
+  },
+  "i18n": {
+    "en": {
+      "name": "Farm at dawn",
+      "description": "The sun rising behind the hills, a red barn and fields. A gentle start to the day."
+    }
   }
 }

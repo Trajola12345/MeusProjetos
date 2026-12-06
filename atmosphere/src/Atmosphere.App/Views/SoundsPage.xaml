@@ -1,14 +1,15 @@
 <UserControl x:Class="Atmosphere.App.Views.SoundsPage"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="clr-namespace:Atmosphere.App.Services"
              xmlns:vm="clr-namespace:Atmosphere.App.ViewModels">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Margin="36,0,36,36">
             <DockPanel Margin="0,0,0,6">
                 <Button DockPanel.Dock="Right" Style="{StaticResource PrimaryButton}" Command="{Binding Mixer.TogglePlayCommand}" Content="{Binding Mixer.PlayLabel}" />
-                <TextBlock Text="Sons ambientes" Style="{StaticResource SectionTitle}" VerticalAlignment="Center" />
+                <TextBlock Text="{l:T s0018}" Style="{StaticResource SectionTitle}" VerticalAlignment="Center" />
             </DockPanel>
-            <TextBlock Text="Ligue quantos sons quiser e ajuste o volume de cada um. Todos são gerados em tempo real, sem repetição e sem internet."
+            <TextBlock Text="{l:T s0124}"
                        Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,0,0,18" />
 
             <Border Style="{StaticResource Card}" Margin="0,0,0,16">
@@ -20,7 +21,7 @@
                     </Grid.ColumnDefinitions>
                     <TextBlock Text="&#xE767;" FontFamily="{StaticResource IconFont}" FontSize="18" VerticalAlignment="Center" Margin="0,0,14,0" />
                     <StackPanel Grid.Column="1">
-                        <TextBlock Text="Volume geral" FontWeight="SemiBold" />
+                        <TextBlock Text="{l:T s0019}" FontWeight="SemiBold" />
                         <Slider Value="{Binding Mixer.MasterVolume}" Margin="0,6,0,0" />
                     </StackPanel>
                     <TextBlock Grid.Column="2" Text="{Binding Mixer.MicStatus}" Foreground="{DynamicResource AccentBrush}" FontSize="12"
@@ -57,23 +58,23 @@
             </ItemsControl>
 
             <WrapPanel Margin="0,4,0,20">
-                <Button Style="{StaticResource GhostButton}" Content="Adicionar meus sons (MP3/WAV)…" Command="{Binding Mixer.AddFileCommand}" Margin="0,0,8,8" />
-                <Button Style="{StaticResource GhostButton}" Content="Abrir pasta de sons" Command="{Binding Mixer.OpenSoundsFolderCommand}" Margin="0,0,8,8" />
+                <Button Style="{StaticResource GhostButton}" Content="{l:T s0125}" Command="{Binding Mixer.AddFileCommand}" Margin="0,0,8,8" />
+                <Button Style="{StaticResource GhostButton}" Content="{l:T s0126}" Command="{Binding Mixer.OpenSoundsFolderCommand}" Margin="0,0,8,8" />
             </WrapPanel>
 
             <Border Style="{StaticResource Card}">
                 <StackPanel>
                     <CheckBox Style="{StaticResource Toggle}" IsChecked="{Binding Mixer.FollowTheme}">
                         <StackPanel>
-                            <TextBlock Text="Os sons acompanham o ambiente" />
-                            <TextBlock Text="Ao aplicar um ambiente, liga os sons definidos por ele." Foreground="{DynamicResource MutedBrush}" FontSize="12" />
+                            <TextBlock Text="{l:T s0127}" />
+                            <TextBlock Text="{l:T s0128}" Foreground="{DynamicResource MutedBrush}" FontSize="12" />
                         </StackPanel>
                     </CheckBox>
                     <Separator Margin="0,14" Background="{DynamicResource LineBrush}" />
                     <CheckBox Style="{StaticResource Toggle}" IsChecked="{Binding Mixer.MuteOnMicrophone}">
                         <StackPanel>
-                            <TextBlock Text="Silenciar durante chamadas e reuniões" />
-                            <TextBlock Text="Abaixa os sons enquanto algum aplicativo usa o microfone (Teams, Zoom, Meet, Discord...)." Foreground="{DynamicResource MutedBrush}" FontSize="12" TextWrapping="Wrap" />
+                            <TextBlock Text="{l:T s0129}" />
+                            <TextBlock Text="{l:T s0130}" Foreground="{DynamicResource MutedBrush}" FontSize="12" TextWrapping="Wrap" />
                         </StackPanel>
                     </CheckBox>
                 </StackPanel>

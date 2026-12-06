@@ -27,10 +27,10 @@ public sealed class UpdateService
     public async Task<string> DownloadAsync(UpdateInfo info, IProgress<double>? progress, CancellationToken ct = default)
     {
         if (string.IsNullOrEmpty(info.Sha256))
-            throw new InvalidOperationException("Esta versão não publicou a soma SHA-256 do instalador; por segurança, baixe pela página do projeto.");
+            throw new InvalidOperationException(Loc.T("Esta versão não publicou a soma SHA-256 do instalador; por segurança, baixe pela página do projeto."));
         if (!info.DownloadUrl.StartsWith("https://github.com/", StringComparison.OrdinalIgnoreCase) &&
             !info.DownloadUrl.StartsWith("https://objects.githubusercontent.com/", StringComparison.OrdinalIgnoreCase))
-            throw new InvalidOperationException("Endereço de download inesperado.");
+            throw new InvalidOperationException(Loc.T("Endereço de download inesperado."));
 
         var dir = Path.Combine(Path.GetTempPath(), "AtmosphereUpdate");
         Directory.CreateDirectory(dir);
@@ -59,7 +59,7 @@ public sealed class UpdateService
         if (hash != info.Sha256)
         {
             try { File.Delete(file); } catch { }
-            throw new InvalidOperationException("O arquivo baixado não confere com a assinatura SHA-256 publicada; a atualização foi cancelada.");
+            throw new InvalidOperationException(Loc.T("O arquivo baixado não confere com a assinatura SHA-256 publicada; a atualização foi cancelada."));
         }
         return file;
     }

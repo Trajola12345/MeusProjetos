@@ -61,6 +61,16 @@ Se o seu tema tiver o mesmo `id` de um tema incluído, o seu é usado no lugar d
 
 Comentários `//` e vírgulas finais são aceitos.
 
+## Tradução (opcional, v0.5+)
+
+Nome e descrição em inglês, usados quando o app está em inglês:
+
+```json
+"i18n": { "en": { "name": "Rainy window", "description": "Drops running down the glass..." } }
+```
+
+Sem essa seção, o tema aparece com o nome original em qualquer idioma.
+
 ## Validação
 
 Um tema inválido não é carregado. O motivo aparece na tela **Ambientes** ("Alguns temas não foram

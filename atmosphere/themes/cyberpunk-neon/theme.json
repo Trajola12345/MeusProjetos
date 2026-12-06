@@ -63,5 +63,11 @@
     "vscode": {
       "colorTheme": "Red"
     }
+  },
+  "i18n": {
+    "en": {
+      "name": "Cyberpunk neon",
+      "description": "A city of endless towers, pink and cyan signs and light rain falling at night."
+    }
   }
 }

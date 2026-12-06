@@ -190,3 +190,15 @@ arquivo grande, não repete, ~1–3% de CPU por som. `tools/SoundPreview` grava 
 - A paleta sugerida vem de um k-means (k=6) sobre a imagem reduzida a 64 px (`PaletteExtractor`).
 - `.atmosphere` é a pasta do tema em zip. A importação limita tamanho (300 MB) e quantidade de itens, bloqueia caminhos
   que saiam da pasta (zip-slip) e valida o tema antes de copiar para a biblioteca.
+
+## 13. Tarefas, metas, conquistas e idiomas (v0.5)
+
+- **Tarefas**: tabela `tasks` (schema 3) e coluna `focus_sessions.task_id`. Cada foco concluído soma 1 Pomodoro à
+  tarefa escolhida. A lista mostra as tarefas abertas e as concluídas hoje.
+- **Conquistas**: `Core/Focus/Achievements.cs` calcula tudo a partir do histórico de sessões e tarefas (nada novo é
+  gravado além da lista de medalhas já anunciadas, em `achievements.seen`). Meta diária em `goal.dailyMinutes`.
+- **Idiomas**: `App/Services/Loc.cs`. A XAML usa chaves (`{l:T s0042}` → `Strings/pt.json`); o código usa o próprio
+  texto em português como chave (`Loc.T("Abrir pasta")`, `Loc.F("{0} aplicado.", nome)`). `Strings/en.json` mapeia
+  português → inglês; texto sem tradução aparece em português. Mensagens do Core são traduzidas na exibição.
+  Temas trazem `i18n.en` no theme.json. Os testes de `LocalizationTests` falham se algum texto ficar sem tradução.
+  A troca de idioma vale ao reiniciar o app.

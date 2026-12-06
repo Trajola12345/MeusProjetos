@@ -248,3 +248,51 @@ public class TolerantUpdateTests
         Assert.Equal(new Version(0, 5, 0), UpdateParser.Newest(json, new Version(0, 3, 1))!.Version);
     }
 }
+
+public class TasksAndAchievementsTests : IDisposable
+{
+    private readonly string _db = Path.Combine(Path.GetTempPath(), "atm-tasks-" + Guid.NewGuid().ToString("N") + ".db");
+    public void Dispose() { try { File.Delete(_db); } catch { } }
+
+    [Fact]
+    public void Tasks_roundtrip_and_done_ones_disappear_after_the_day()
+    {
+        var store = new Atmosphere.Data.SqliteStateStore(_db);
+        var a = new Atmosphere.Core.Focus.TaskItem { Title = "Estudar cálculo", Estimate = 3 };
+        var b = new Atmosphere.Core.Focus.TaskItem { Title = "Ler capítulo 2" };
+        store.AddTask(a); store.AddTask(b);
+        a.Pomodoros = 2; a.DoneAt = DateTimeOffset.Now.AddDays(-2); store.UpdateTask(a);
+        var today = store.GetTasks(DateTimeOffset.Now.Date);
+        Assert.Single(today);
+        Assert.Equal("Ler capítulo 2", today[0].Title);
+        Assert.Equal(1, store.CountDoneTasks());
+        store.LogFocusSession(new Atmosphere.Core.Models.FocusSession { StartedAt = DateTimeOffset.Now, Seconds = 1500, Completed = true, TaskId = b.Id });
+        Assert.Equal(b.Id, store.GetFocusSessions(DateTimeOffset.Now.AddHours(-1)).Single().TaskId);
+        store.DeleteTask(b.Id);
+        Assert.Empty(store.GetTasks(DateTimeOffset.Now.Date));
+    }
+
+    [Fact]
+    public void Achievements_are_computed_from_local_history()
+    {
+        var now = new DateTime(2026, 12, 9, 23, 0, 0);
+        var sessions = new List<Atmosphere.Core.Models.FocusSession>();
+        for (var d = 0; d < 7; d++)
+            for (var k = 0; k < (d == 0 ? 8 : 1); k++)
+                sessions.Add(new() { StartedAt = new DateTimeOffset(now.Date.AddDays(-d).AddHours(9 + k)), Seconds = 1500, Completed = true, ThemeId = "t" + (k % 3) });
+        sessions.Add(new() { StartedAt = new DateTimeOffset(now.AddMinutes(-25)), Seconds = 1500, Completed = true, ThemeId = "t9" });
+        var res = Atmosphere.Core.Focus.Achievements.Evaluate(new(sessions, 12, 100, now)).ToDictionary(a => a.Definition.Id);
+        Assert.True(res["first-focus"].Unlocked);
+        Assert.True(res["sessions-10"].Unlocked);
+        Assert.False(res["sessions-50"].Unlocked);
+        Assert.Equal("15/50", res["sessions-50"].ProgressText);
+        Assert.True(res["streak-7"].Unlocked);
+        Assert.True(res["marathon"].Unlocked);
+        Assert.True(res["night-owl"].Unlocked);
+        Assert.False(res["early-bird"].Unlocked);
+        Assert.True(res["tasks-10"].Unlocked);
+        Assert.True(res["goal-1"].Unlocked);
+        Assert.False(res["explorer"].Unlocked); // 4 ambientes
+        Assert.Equal(1, Atmosphere.Core.Focus.Achievements.GoalStreak(new(sessions, 0, 100, now)));
+    }
+}

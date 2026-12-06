@@ -63,5 +63,11 @@
     "vscode": {
       "colorTheme": "Solarized Light"
     }
+  },
+  "i18n": {
+    "en": {
+      "name": "Zen temple",
+      "description": "A red gate, the rising sun, cherry branches and raked sand. Peace and focus."
+    }
   }
 }

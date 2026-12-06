@@ -46,4 +46,6 @@ public sealed class FocusSession
     public int Seconds { get; set; }
     public bool Completed { get; set; }
     public string? ThemeId { get; set; }
+    /// <summary>Tarefa em que a pessoa estava trabalhando (opcional).</summary>
+    public long? TaskId { get; set; }
 }

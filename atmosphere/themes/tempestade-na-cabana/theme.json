@@ -63,5 +63,11 @@
     "vscode": {
       "colorTheme": "Default Dark Modern"
     }
+  },
+  "i18n": {
+    "en": {
+      "name": "Cabin in the storm",
+      "description": "Lightning in the sky, wind bending the pines and a warm cabin with the fireplace lit."
+    }
   }
 }

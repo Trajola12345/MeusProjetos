@@ -59,6 +59,8 @@ public partial class App : Application
         {
             var store = new SqliteStateStore(paths.DatabasePath);
             var settings = new AppSettings(store);
+            Loc.Init(settings.Get("language"));
+            FocusViewModel.English = Loc.English;
             var integrations = CreateIntegrations(paths);
             var applier = new ThemeApplier(new WallpaperService(), new AppearanceService(), store, paths.BackupDirectory,
                 integrations, settings.IntegrationEnabled);
@@ -85,10 +87,15 @@ public partial class App : Application
             {
                 if (settings.TrayHintShown) return;
                 settings.TrayHintShown = true;
-                _tray?.ShowHint("O Atmosphere continua aqui", "Clique no ícone para abrir ou trocar de ambiente. Para sair, use o menu do ícone.");
+                _tray?.ShowHint(Loc.T("O Atmosphere continua aqui"), Loc.T("Clique no ícone para abrir ou trocar de ambiente. Para sair, use o menu do ícone."));
             };
 
             _tray = new TrayIcon(_vm, ShowMainWindow, ExitApp);
+            _vm.Focus.AchievementUnlocked += (_, title) =>
+            {
+                _vm.ShowMessage(Loc.T("Nova conquista: ") + title + " 🏅");
+                _tray?.ShowHint(Loc.T("Nova conquista!"), title);
+            };
             _instance.ListenForActivation(a => Dispatcher.BeginInvoke(() => HandleArgs(a)));
 
             if (!Has("--minimized")) ShowMainWindow();
@@ -107,7 +114,7 @@ public partial class App : Application
         catch (Exception ex)
         {
             Log.Write("Falha na inicialização", ex);
-            MessageBox.Show("O Atmosphere não conseguiu iniciar:\n\n" + ex.Message + $"\n\nDetalhes em {paths.LogDirectory}",
+            MessageBox.Show(Loc.T("O Atmosphere não conseguiu iniciar:\n\n") + ex.Message + Loc.F("\n\nDetalhes em {0}", paths.LogDirectory),
                 "Atmosphere", MessageBoxButton.OK, MessageBoxImage.Error);
             Shutdown(1);
         }
@@ -227,7 +234,7 @@ public partial class App : Application
     private void OnUnhandled(object sender, DispatcherUnhandledExceptionEventArgs e)
     {
         Log.Write("Erro não tratado", e.Exception);
-        _vm?.ShowMessage("Ocorreu um erro inesperado: " + e.Exception.Message, true);
+        _vm?.ShowMessage(Loc.T("Ocorreu um erro inesperado: ") + e.Exception.Message, true);
         e.Handled = true;
     }
 }

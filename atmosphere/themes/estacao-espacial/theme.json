@@ -62,5 +62,11 @@
     "vscode": {
       "colorTheme": "Abyss"
     }
+  },
+  "i18n": {
+    "en": {
+      "name": "Space station",
+      "description": "In orbit: solar panels, the blue curve of Earth and the calm hum of the ship."
+    }
   }
 }

@@ -1,18 +1,19 @@
 <UserControl x:Class="Atmosphere.App.Views.AutomationPage"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="clr-namespace:Atmosphere.App.Services"
              xmlns:vm="clr-namespace:Atmosphere.App.ViewModels">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Margin="36,0,36,36" MaxWidth="860" HorizontalAlignment="Left">
-            <TextBlock Text="Agenda" Style="{StaticResource SectionTitle}" />
+            <TextBlock Text="{l:T s0145}" Style="{StaticResource SectionTitle}" />
             <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource MutedBrush}" Margin="0,6,0,18"
-                       Text="Troca o ambiente sozinho em horários definidos. Ela só age quando chega um novo horário, então uma troca manual sua vale até a próxima regra. Durante um Pomodoro com troca de ambiente, a agenda espera." />
+                       Text="{l:T s0146}" />
 
             <Border Style="{StaticResource Card}">
                 <StackPanel>
                     <CheckBox Style="{StaticResource Toggle}" IsChecked="{Binding Automation.ScheduleEnabled}">
                         <StackPanel>
-                            <TextBlock Text="Trocar de ambiente por horário" />
+                            <TextBlock Text="{l:T s0147}" />
                             <TextBlock Text="{Binding Automation.NextChange}" Foreground="{DynamicResource AccentBrush}" FontSize="12" />
                         </StackPanel>
                     </CheckBox>
@@ -29,8 +30,8 @@
                                         <ColumnDefinition Width="*" />
                                         <ColumnDefinition Width="Auto" />
                                     </Grid.ColumnDefinitions>
-                                    <TextBlock Text="A partir das" VerticalAlignment="Center" Foreground="{DynamicResource MutedBrush}" Margin="0,0,8,0" />
-                                    <TextBox Grid.Column="1" Style="{StaticResource NumberBox}" Width="70" Text="{Binding Time, UpdateSourceTrigger=LostFocus}" ToolTip="Horário no formato 24h, ex.: 07:30" />
+                                    <TextBlock Text="{l:T s0148}" VerticalAlignment="Center" Foreground="{DynamicResource MutedBrush}" Margin="0,0,8,0" />
+                                    <TextBox Grid.Column="1" Style="{StaticResource NumberBox}" Width="70" Text="{Binding Time, UpdateSourceTrigger=LostFocus}" ToolTip="{l:T s0149}" />
                                     <ComboBox Grid.Column="2" Width="220" Margin="12,0" ItemsSource="{Binding ThemeOptions}" SelectedItem="{Binding Theme}" DisplayMemberPath="Name" VerticalAlignment="Center" />
                                     <ItemsControl Grid.Column="3" ItemsSource="{Binding Days}" VerticalAlignment="Center">
                                         <ItemsControl.ItemsPanel>
@@ -42,7 +43,7 @@
                                             </DataTemplate>
                                         </ItemsControl.ItemTemplate>
                                     </ItemsControl>
-                                    <Button Grid.Column="4" Style="{StaticResource GhostButton}" Command="{Binding RemoveCommand}" ToolTip="Remover regra">
+                                    <Button Grid.Column="4" Style="{StaticResource GhostButton}" Command="{Binding RemoveCommand}" ToolTip="{l:T s0150}">
                                         <TextBlock Text="&#xE74D;" FontFamily="{StaticResource IconFont}" />
                                     </Button>
                                 </Grid>
@@ -52,19 +53,19 @@
                     <Button Style="{StaticResource GhostButton}" HorizontalAlignment="Left" Command="{Binding Automation.AddRuleCommand}">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="&#xE710;" FontFamily="{StaticResource IconFont}" Margin="0,0,8,0" VerticalAlignment="Center" />
-                            <TextBlock Text="Adicionar horário" />
+                            <TextBlock Text="{l:T s0151}" />
                         </StackPanel>
                     </Button>
                 </StackPanel>
             </Border>
 
-            <TextBlock Text="Atalhos de teclado" Style="{StaticResource SectionTitle}" Margin="0,30,0,6" />
+            <TextBlock Text="{l:T s0152}" Style="{StaticResource SectionTitle}" Margin="0,30,0,6" />
             <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource MutedBrush}" Margin="0,0,0,18"
-                       Text="Funcionam em qualquer lugar do Windows enquanto o Atmosphere estiver aberto (mesmo só na bandeja)." />
+                       Text="{l:T s0153}" />
             <Border Style="{StaticResource Card}">
                 <StackPanel>
                     <CheckBox Style="{StaticResource Toggle}" IsChecked="{Binding Automation.HotkeysEnabled}">
-                        <TextBlock Text="Ativar atalhos globais" />
+                        <TextBlock Text="{l:T s0154}" />
                     </CheckBox>
                     <Separator Margin="0,14" Background="{DynamicResource LineBrush}" />
                     <ItemsControl ItemsSource="{Binding Automation.Hotkeys}">
@@ -80,7 +81,7 @@
                                     </Border>
                                     <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
                                         <TextBlock Text="{Binding Label}" />
-                                        <TextBlock Text="  · em uso por outro programa" Foreground="#E5534B" FontSize="12" VerticalAlignment="Center"
+                                        <TextBlock Text="{l:T s0155}" Foreground="#E5534B" FontSize="12" VerticalAlignment="Center"
                                                    Visibility="{Binding Unavailable, Converter={StaticResource BoolToVis}}" />
                                     </StackPanel>
                                 </Grid>

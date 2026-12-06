@@ -45,7 +45,7 @@ public sealed class MainViewModel : ObservableObject
         SelectThemeCommand = new RelayCommand(p => { if (p is ThemeCardViewModel t) Selected = t; });
         ApplySelectedCommand = new RelayCommand(async () => await ApplyAsync(Selected), () => Selected != null && !IsBusy);
         RestoreCommand = new RelayCommand(async () => await RestoreAsync(), () => HasBaseline && !IsBusy);
-        ReloadThemesCommand = new RelayCommand(() => { LoadThemes(); ShowMessage($"{Themes.Count} ambientes carregados."); });
+        ReloadThemesCommand = new RelayCommand(() => { LoadThemes(); ShowMessage(Loc.F("{0} ambientes carregados.", Themes.Count)); });
         OpenUserThemesCommand = new RelayCommand(() => Shell.OpenFolder(_paths.UserThemesDirectory));
         OpenBuiltInThemesCommand = new RelayCommand(() => Shell.OpenFolder(_paths.BuiltInThemesDirectory));
         OpenDataCommand = new RelayCommand(() => Shell.OpenFolder(_paths.DataDirectory));
@@ -156,7 +156,7 @@ public sealed class MainViewModel : ObservableObject
     }
 
     public ThemeCardViewModel? ActiveTheme => Themes.FirstOrDefault(t => t.IsActive);
-    public string ActiveThemeName => ActiveTheme?.Name ?? (HasBaseline ? "Tema removido da biblioteca" : "Windows original");
+    public string ActiveThemeName => ActiveTheme?.Name ?? (HasBaseline ? Loc.T("Tema removido da biblioteca") : Loc.T("Windows original"));
     public bool SelectedIsActive => Selected?.IsActive == true;
     public bool HasBaseline => _applier.HasBaseline;
     public string BaselineInfo { get => _baselineInfo; private set => Set(ref _baselineInfo, value); }
@@ -167,6 +167,25 @@ public sealed class MainViewModel : ObservableObject
     public bool MessageIsError { get => _messageIsError; private set => Set(ref _messageIsError, value); }
     public string Time { get => _time; private set => Set(ref _time, value); }
     public string Date { get => _date; private set => Set(ref _date, value); }
+
+    public IReadOnlyList<Choice> LanguageOptions { get; } = new Choice[]
+    {
+        new("auto", Loc.T("Automático (idioma do Windows)")), new("pt", "Português"), new("en", "English"),
+    };
+
+    public Choice Language
+    {
+        get => LanguageOptions.FirstOrDefault(c => c.Value == (_settings.Get("language") ?? "auto")) ?? LanguageOptions[0];
+        set
+        {
+            if (value == null || value.Value == (_settings.Get("language") ?? "auto")) return;
+            _settings.Set("language", value.Value);
+            OnPropertyChanged();
+            var willBeEnglish = value.Value == "en" || (value.Value == "auto" && !System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName.Equals("pt", StringComparison.OrdinalIgnoreCase));
+            ShowMessage(willBeEnglish ? "Restart Atmosphere to switch to English (tray icon → Quit, then open it again)."
+                                      : "Reinicie o Atmosphere para usar o português (ícone da bandeja → Sair e abra de novo).");
+        }
+    }
 
     public bool ConfirmBeforeApply { get => _settings.ConfirmBeforeApply; set { _settings.ConfirmBeforeApply = value; OnPropertyChanged(); } }
     public bool CloseToTray { get => _settings.CloseToTray; set { _settings.CloseToTray = value; OnPropertyChanged(); } }
@@ -180,14 +199,14 @@ public sealed class MainViewModel : ObservableObject
             {
                 if (value) _startup.Enable(Environment.ProcessPath ?? Path.Combine(AppContext.BaseDirectory, "Atmosphere.exe"));
                 else _startup.Disable();
-                ShowMessage(value ? "O Atmosphere vai iniciar minimizado na bandeja ao entrar no Windows." : "Início automático desativado.");
+                ShowMessage(value ? Loc.T("O Atmosphere vai iniciar minimizado na bandeja ao entrar no Windows.") : Loc.T("Início automático desativado."));
             }
-            catch (Exception ex) { ShowMessage("Não foi possível alterar o início automático: " + ex.Message, true); }
+            catch (Exception ex) { ShowMessage(Loc.T("Não foi possível alterar o início automático: ") + ex.Message, true); }
             OnPropertyChanged();
         }
     }
 
-    public string Version => "Atmosphere v" + (typeof(MainViewModel).Assembly.GetName().Version?.ToString(3) ?? "0.1.0");
+    public string Version => Loc.T("Atmosphere v") + (typeof(MainViewModel).Assembly.GetName().Version?.ToString(3) ?? "0.1.0");
 
     public void LoadThemes()
     {
@@ -220,10 +239,10 @@ public sealed class MainViewModel : ObservableObject
         if (confirm && ConfirmBeforeApply)
         {
             var backupNote = HasBaseline
-                ? "Seu Windows original já tem backup; você pode restaurá-lo a qualquer momento."
-                : "Antes de qualquer mudança, o Atmosphere vai salvar um backup do seu papel de parede e das suas cores atuais.";
-            if (!Confirm($"Aplicar \"{theme.Name}\"?",
-                    $"{theme.Changes}.\n\n{backupNote}\n\n(Você pode desligar esta pergunta em Configurações.)"))
+                ? Loc.T("Seu Windows original já tem backup; você pode restaurá-lo a qualquer momento.")
+                : Loc.T("Antes de qualquer mudança, o Atmosphere vai salvar um backup do seu papel de parede e das suas cores atuais.");
+            if (!Confirm(Loc.F("Aplicar \"{0}\"?", theme.Name),
+                    theme.Changes + ".\n\n" + backupNote + "\n\n" + Loc.T("(Você pode desligar esta pergunta em Configurações.)")))
                 return;
         }
 
@@ -237,14 +256,14 @@ public sealed class MainViewModel : ObservableObject
             foreach (var i in Integrations.Items) i.Refresh();
             var failed = result.Components.Where(c => c.Status == ComponentStatus.Failed).ToList();
             ShowMessage(failed.Count == 0
-                ? $"{theme.Name} aplicado."
-                : $"{theme.Name} aplicado com {failed.Count} falha(s): " + string.Join("; ", failed.Select(f => $"{f.Component}: {f.Message}")), failed.Count > 0);
+                ? Loc.F("{0} aplicado.", theme.Name)
+                : Loc.F("{0} aplicado com {1} falha(s): ", theme.Name, failed.Count) + string.Join("; ", failed.Select(f => $"{f.Component}: {Loc.T(f.Message)}")), failed.Count > 0);
         }
         catch (Exception ex)
         {
             // Normalmente: falha ao criar o backup. Nesse caso nada foi alterado.
             Log.Write("Falha ao aplicar tema", ex);
-            ShowMessage("Nada foi alterado: não foi possível salvar o backup do estado atual. " + ex.Message, true);
+            ShowMessage(Loc.T("Nada foi alterado: não foi possível salvar o backup do estado atual. ") + ex.Message, true);
         }
         finally { IsBusy = false; }
     }
@@ -252,8 +271,8 @@ public sealed class MainViewModel : ObservableObject
     public async Task RestoreAsync()
     {
         if (IsBusy || !HasBaseline) return;
-        if (!Confirm("Restaurar o Windows original?",
-                "O papel de parede (a partir da cópia da imagem original), o modo claro/escuro, a cor de destaque, a transparência e os aplicativos (Office, VS Code, navegadores) voltam a ser exatamente como eram antes do primeiro ambiente aplicado pelo Atmosphere."))
+        if (!Confirm(Loc.T("Restaurar o Windows original?"),
+                Loc.T("O papel de parede (a partir da cópia da imagem original), o modo claro/escuro, a cor de destaque, a transparência e os aplicativos (Office, VS Code, navegadores) voltam a ser exatamente como eram antes do primeiro ambiente aplicado pelo Atmosphere.")))
             return;
 
         IsBusy = true;
@@ -265,13 +284,13 @@ public sealed class MainViewModel : ObservableObject
             var failed = result.Components.Where(c => c.Status == ComponentStatus.Failed).ToList();
             var notes = result.Components.Where(c => c.Message.Contains("Reative")).Select(c => c.Message);
             ShowMessage(failed.Count == 0
-                ? "Windows restaurado. " + string.Join(" ", notes)
-                : "Restauração incompleta (o backup foi mantido para tentar de novo): " + string.Join("; ", failed.Select(f => $"{f.Component}: {f.Message}")), failed.Count > 0);
+                ? Loc.T("Windows restaurado. ") + string.Join(" ", notes)
+                : Loc.T("Restauração incompleta (o backup foi mantido para tentar de novo): ") + string.Join("; ", failed.Select(f => $"{f.Component}: {Loc.T(f.Message)}")), failed.Count > 0);
         }
         catch (Exception ex)
         {
             Log.Write("Falha ao restaurar", ex);
-            ShowMessage("Falha ao restaurar: " + ex.Message, true);
+            ShowMessage(Loc.T("Falha ao restaurar: ") + ex.Message, true);
         }
         finally { IsBusy = false; }
     }
@@ -307,13 +326,13 @@ public sealed class MainViewModel : ObservableObject
         RefreshBackupSummary(baseline);
         if (baseline == null)
         {
-            BaselineInfo = "Nenhuma alteração feita. O Windows está como você deixou.";
+            BaselineInfo = Loc.T("Nenhuma alteração feita. O Windows está como você deixou.");
             foreach (var c in new[] { Components.Wallpaper, Components.Mode, Components.Accent })
-                Status.Add(new StatusItemViewModel(c, "Original", "Configuração atual do Windows", "", false));
+                Status.Add(new StatusItemViewModel(c, Loc.T("Original"), Loc.T("Configuração atual do Windows"), "", false));
             return;
         }
 
-        BaselineInfo = $"Backup do Windows original salvo em {baseline.CapturedAt.LocalDateTime:dd/MM/yyyy 'às' HH:mm}.";
+        BaselineInfo = Loc.F("Backup do Windows original salvo em {0}.", baseline.CapturedAt.LocalDateTime.ToString(Loc.English ? "MM/dd/yyyy 'at' HH:mm" : "dd/MM/yyyy 'às' HH:mm"));
         List<ComponentResult>? last = null;
         try { last = _settings.LastResultJson is { } json ? JsonSerializer.Deserialize<List<ComponentResult>>(json) : null; }
         catch { /* ignora formato antigo */ }
@@ -322,10 +341,10 @@ public sealed class MainViewModel : ObservableObject
         {
             var (state, glyph) = c.Status switch
             {
-                ComponentStatus.Applied => ("Aplicado", ""),
-                ComponentStatus.Restored => ("Restaurado", ""),
-                ComponentStatus.Failed => ("Falhou", ""),
-                _ => ("Sem alteração", ""),
+                ComponentStatus.Applied => (Loc.T("Aplicado"), ""),
+                ComponentStatus.Restored => (Loc.T("Restaurado"), ""),
+                ComponentStatus.Failed => (Loc.T("Falhou"), ""),
+                _ => (Loc.T("Sem alteração"), ""),
             };
             Status.Add(new StatusItemViewModel(c.Component, state, c.Message, glyph, c.Status == ComponentStatus.Failed));
         }
@@ -338,16 +357,16 @@ public sealed class MainViewModel : ObservableObject
         OriginalAccent = null;
         if (b == null)
         {
-            BackupItems.Add("Ainda não há backup: ele é criado automaticamente antes da primeira mudança no seu PC.");
+            BackupItems.Add(Loc.T("Ainda não há backup: ele é criado automaticamente antes da primeira mudança no seu PC."));
             return;
         }
         if (b.Wallpaper is { } w)
         {
             var files = w.Monitors.Where(m => m.BackupPath != null && File.Exists(m.BackupPath)).ToList();
             BackupItems.Add(files.Count > 0
-                ? $"Papel de parede: cópia da imagem original de {w.Monitors.Count} monitor(es) ({string.Join(", ", w.Monitors.Select(m => Path.GetFileName(m.OriginalPath)).Where(n => n.Length > 0).Distinct())})"
-                : "Papel de parede: cor sólida (sem imagem)");
-            if (w.SlideshowWasActive) BackupItems.Add("Você usava apresentação de slides ou Windows Destaque: reative em Configurações após restaurar.");
+                ? Loc.F("Papel de parede: cópia da imagem original de {0} monitor(es) ({1})", w.Monitors.Count, string.Join(", ", w.Monitors.Select(m => Path.GetFileName(m.OriginalPath)).Where(n => n.Length > 0).Distinct()))
+                : Loc.T("Papel de parede: cor sólida (sem imagem)"));
+            if (w.SlideshowWasActive) BackupItems.Add(Loc.T("Você usava apresentação de slides ou Windows Destaque: reative em Configurações após restaurar."));
             var first = files.FirstOrDefault()?.BackupPath;
             if (first != null)
             {
@@ -365,18 +384,18 @@ public sealed class MainViewModel : ObservableObject
         {
             string? V(string name) => a.Values.FirstOrDefault(v => v.Name == name && v.Exists)?.Data;
             var light = V("AppsUseLightTheme");
-            BackupItems.Add($"Modo dos aplicativos: {(light == "0" ? "escuro" : "claro")} · sistema: {(V("SystemUsesLightTheme") == "0" ? "escuro" : "claro")}");
+            BackupItems.Add(Loc.F("Modo dos aplicativos: {0} · sistema: {1}", Loc.T(light == "0" ? "escuro" : "claro"), Loc.T(V("SystemUsesLightTheme") == "0" ? "escuro" : "claro")));
             if (int.TryParse(V("AccentColor"), out var abgr))
             {
                 var c = Atmosphere.Core.Color.Rgb.FromAbgr(unchecked((uint)abgr));
                 var brush = new System.Windows.Media.SolidColorBrush(UiPalette.ToColor(c)); brush.Freeze();
                 OriginalAccent = brush;
-                BackupItems.Add($"Cor de destaque: {c.ToHex()} · transparência {(V("EnableTransparency") == "0" ? "desligada" : "ligada")}");
+                BackupItems.Add(Loc.F("Cor de destaque: {0} · transparência {1}", c.ToHex(), Loc.T(V("EnableTransparency") == "0" ? "desligada" : "ligada")));
             }
-            else BackupItems.Add("Cor de destaque: automática do Windows");
+            else BackupItems.Add(Loc.T("Cor de destaque: automática do Windows"));
         }
         foreach (var id in b.Integrations.Keys)
-            BackupItems.Add("Aplicativo: " + (_applier.Integrations.FirstOrDefault(i => i.Id == id)?.Name ?? id));
+            BackupItems.Add(Loc.T("Aplicativo: ") + (_applier.Integrations.FirstOrDefault(i => i.Id == id)?.Name ?? id));
     }
 
     public void RefreshHistory()
@@ -412,14 +431,14 @@ public sealed class MainViewModel : ObservableObject
     public Func<ThemeEditorViewModel, bool> OpenEditor { get; set; } = _ => false;
 
     public bool SelectedIsUserTheme => Selected is { Package.IsBuiltIn: false };
-    public string EditLabel => SelectedIsUserTheme ? "Editar" : "Personalizar uma cópia";
+    public string EditLabel => SelectedIsUserTheme ? Loc.T("Editar") : Loc.T("Personalizar uma cópia");
 
     private void ImportWithDialog()
     {
         var dlg = new Microsoft.Win32.OpenFileDialog
         {
-            Title = "Importar tema do Atmosphere",
-            Filter = "Tema do Atmosphere (*.atmosphere;*.zip)|*.atmosphere;*.zip",
+            Title = Loc.T("Importar tema do Atmosphere"),
+            Filter = Loc.T("Tema do Atmosphere (*.atmosphere;*.zip)|*.atmosphere;*.zip"),
         };
         if (dlg.ShowDialog() == true) ImportFile(dlg.FileName);
     }
@@ -427,11 +446,11 @@ public sealed class MainViewModel : ObservableObject
     /// <summary>Importa um arquivo .atmosphere (também chamado ao abrir o arquivo no Explorer).</summary>
     public void ImportFile(string file)
     {
-        if (!File.Exists(file)) { ShowMessage("Arquivo não encontrado: " + file, true); return; }
+        if (!File.Exists(file)) { ShowMessage(Loc.T("Arquivo não encontrado: ") + file, true); return; }
         var r = ThemeArchive.Import(file, _paths.UserThemesDirectory, overwrite: false);
         if (!r.Success && r.AlreadyExisted)
         {
-            if (!Confirm("Substituir tema?", $"Você já tem um tema \"{r.ThemeName}\". Substituir pelo do arquivo?")) return;
+            if (!Confirm(Loc.T("Substituir tema?"), Loc.F("Você já tem um tema \"{0}\". Substituir pelo do arquivo?", r.ThemeName))) return;
             r = ThemeArchive.Import(file, _paths.UserThemesDirectory, overwrite: true);
         }
         else if (r.Success && Themes.Any(t => t.Id == r.ThemeId && t.Package.IsBuiltIn))
@@ -444,7 +463,7 @@ public sealed class MainViewModel : ObservableObject
         LoadThemes();
         Selected = Themes.FirstOrDefault(t => t.Id == r.ThemeId && !t.Package.IsBuiltIn) ?? Selected;
         Page = "themes";
-        ShowMessage(r.Message + " Ele já está na sua biblioteca.");
+        ShowMessage(Loc.T(r.Message) + Loc.T(" Ele já está na sua biblioteca."));
     }
 
     private void ExportSelected()
@@ -452,17 +471,17 @@ public sealed class MainViewModel : ObservableObject
         if (Selected == null) return;
         var dlg = new Microsoft.Win32.SaveFileDialog
         {
-            Title = "Exportar tema",
+            Title = Loc.T("Exportar tema"),
             FileName = Selected.Id + ThemeArchive.Extension,
-            Filter = "Tema do Atmosphere (*.atmosphere)|*.atmosphere",
+            Filter = Loc.T("Tema do Atmosphere (*.atmosphere)|*.atmosphere"),
         };
         if (dlg.ShowDialog() != true) return;
         try
         {
             ThemeArchive.Export(Selected.Package, dlg.FileName);
-            ShowMessage($"\"{Selected.Name}\" exportado. Envie o arquivo para quem quiser; basta abrir com o Atmosphere instalado.");
+            ShowMessage(Loc.F("\"{0}\" exportado. Envie o arquivo para quem quiser; basta abrir com o Atmosphere instalado.", Selected.Name));
         }
-        catch (Exception ex) { ShowMessage("Não foi possível exportar: " + ex.Message, true); }
+        catch (Exception ex) { ShowMessage(Loc.T("Não foi possível exportar: ") + ex.Message, true); }
     }
 
     private void OpenThemeEditor(ThemePackage? source)
@@ -472,13 +491,13 @@ public sealed class MainViewModel : ObservableObject
         LoadThemes();
         Selected = Themes.FirstOrDefault(t => t.Id == editor.SavedId && !t.Package.IsBuiltIn) ?? Selected;
         var active = Selected?.IsActive == true;
-        ShowMessage(active ? "Tema salvo. Aplique de novo para ver as mudanças no Windows." : "Tema salvo na sua biblioteca.");
+        ShowMessage(active ? Loc.T("Tema salvo. Aplique de novo para ver as mudanças no Windows.") : Loc.T("Tema salvo na sua biblioteca."));
     }
 
     private void DeleteSelected()
     {
         if (Selected is not { Package.IsBuiltIn: false } t) return;
-        if (!Confirm("Excluir tema?", $"Excluir \"{t.Name}\" da sua biblioteca? A pasta do tema será apagada (o backup do seu Windows não é afetado).")) return;
+        if (!Confirm(Loc.T("Excluir tema?"), Loc.F("Excluir \"{0}\" da sua biblioteca? A pasta do tema será apagada (o backup do seu Windows não é afetado).", t.Name))) return;
         try
         {
             var root = Path.GetFullPath(_paths.UserThemesDirectory).TrimEnd('\\') + "\\";
@@ -487,9 +506,9 @@ public sealed class MainViewModel : ObservableObject
             Log.Write("Tema excluído: " + t.Id);
             _selected = null;
             LoadThemes();
-            ShowMessage($"\"{t.Name}\" excluído.");
+            ShowMessage(Loc.F("\"{0}\" excluído.", t.Name));
         }
-        catch (Exception ex) { ShowMessage("Não foi possível excluir: " + ex.Message, true); }
+        catch (Exception ex) { ShowMessage(Loc.T("Não foi possível excluir: ") + ex.Message, true); }
     }
 
     // ───────────── Boas-vindas ─────────────
@@ -533,7 +552,7 @@ public sealed class MainViewModel : ObservableObject
     }
     public bool UpdateDismissed { get => _updateDismissed; set { Set(ref _updateDismissed, value); OnPropertyChanged(nameof(ShowUpdateBanner)); } }
     public bool ShowUpdateBanner => AvailableUpdate != null && !UpdateDismissed;
-    public string UpdateTitle => AvailableUpdate == null ? "" : $"Nova versão disponível: {AvailableUpdate.Version.ToString(3)}";
+    public string UpdateTitle => AvailableUpdate == null ? "" : Loc.F("Nova versão disponível: {0}", AvailableUpdate.Version.ToString(3));
     public bool IsCheckingUpdates { get => _isCheckingUpdates; private set { Set(ref _isCheckingUpdates, value); CommandManager.InvalidateRequerySuggested(); } }
     public bool IsUpdating { get => _isUpdating; private set { Set(ref _isUpdating, value); CommandManager.InvalidateRequerySuggested(); } }
     public double UpdateProgress { get => _updateProgress; private set => Set(ref _updateProgress, value); }
@@ -551,20 +570,20 @@ public sealed class MainViewModel : ObservableObject
     {
         if (IsCheckingUpdates) return;
         IsCheckingUpdates = true;
-        if (manual) UpdateStatus = "Procurando atualizações…";
+        if (manual) UpdateStatus = Loc.T("Procurando atualizações…");
         try
         {
             var info = await _updates.CheckAsync();
             _settings.Set("updates.lastCheck", DateTimeOffset.Now.ToString("o"));
             AvailableUpdate = info;
             UpdateDismissed = false;
-            UpdateStatus = info == null ? $"Você está na versão mais recente ({_updates.CurrentVersion.ToString(3)})." : UpdateTitle;
+            UpdateStatus = info == null ? Loc.F("Você está na versão mais recente ({0}).", _updates.CurrentVersion.ToString(3)) : UpdateTitle;
             if (info != null) Log.Write("Atualização disponível: " + info.Tag);
         }
         catch (Exception ex)
         {
             Log.Write("Verificar atualizações", ex);
-            UpdateStatus = "Não foi possível verificar agora (sem internet?).";
+            UpdateStatus = Loc.T("Não foi possível verificar agora (sem internet?).");
             if (manual) ShowMessage(UpdateStatus, true);
         }
         finally { IsCheckingUpdates = false; }
@@ -573,15 +592,15 @@ public sealed class MainViewModel : ObservableObject
     private async Task InstallUpdateAsync()
     {
         if (AvailableUpdate is not { } info) return;
-        if (!Confirm("Atualizar o Atmosphere?",
-                $"A versão {info.Version.ToString(3)} será baixada do GitHub e instalada. O Atmosphere fecha por alguns segundos e abre de novo sozinho. Seus temas, configurações e o backup do Windows são mantidos."))
+        if (!Confirm(Loc.T("Atualizar o Atmosphere?"),
+                Loc.F("A versão {0} será baixada do GitHub e instalada. O Atmosphere fecha por alguns segundos e abre de novo sozinho. Seus temas, configurações e o backup do Windows são mantidos.", info.Version.ToString(3))))
             return;
         IsUpdating = true;
         try
         {
-            UpdateStatus = "Baixando atualização…";
-            var file = await _updates.DownloadAsync(info, new Progress<double>(p => { UpdateProgress = p; UpdateStatus = $"Baixando atualização… {p:P0}"; }));
-            UpdateStatus = "Instalando…";
+            UpdateStatus = Loc.T("Baixando atualização…");
+            var file = await _updates.DownloadAsync(info, new Progress<double>(p => { UpdateProgress = p; UpdateStatus = Loc.T("Baixando atualização…") + $" {p:P0}"; }));
+            UpdateStatus = Loc.T("Instalando…");
             Log.Write("Iniciando instalador da atualização " + info.Tag);
             UpdateService.RunInstaller(file);
             ExitRequested?.Invoke(this, EventArgs.Empty);
@@ -590,7 +609,7 @@ public sealed class MainViewModel : ObservableObject
         {
             Log.Write("Atualização", ex);
             UpdateStatus = ex.Message;
-            ShowMessage("A atualização não foi instalada: " + ex.Message, true);
+            ShowMessage(Loc.T("A atualização não foi instalada: ") + ex.Message, true);
         }
         finally { IsUpdating = false; }
     }
@@ -608,7 +627,7 @@ public sealed class MainViewModel : ObservableObject
     {
         var now = DateTime.Now;
         Time = now.ToString("HH:mm");
-        var d = now.ToString("dddd, d 'de' MMMM");
+        var d = now.ToString(Loc.English ? "dddd, MMMM d" : "dddd, d 'de' MMMM", Loc.Culture);
         Date = d.Length > 0 ? char.ToUpper(d[0]) + d[1..] : d;
     }
 

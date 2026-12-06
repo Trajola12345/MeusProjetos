@@ -68,5 +68,11 @@
     "vscode": {
       "colorTheme": "Monokai Dimmed"
     }
+  },
+  "i18n": {
+    "en": {
+      "name": "Cozy — Cabin",
+      "description": "A glowing cabin in an autumn forest under light rain. Warm and comfortable."
+    }
   }
 }

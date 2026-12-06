@@ -41,7 +41,7 @@ public sealed class TrayIcon : IDisposable
         var menu = _icon.ContextMenuStrip!;
         menu.Items.Clear();
 
-        var open = new WinForms.ToolStripMenuItem("Abrir Atmosphere", null, (_, _) => _showWindow());
+        var open = new WinForms.ToolStripMenuItem(Loc.T("Abrir Atmosphere"), null, (_, _) => _showWindow());
         open.Font = new System.Drawing.Font(open.Font, System.Drawing.FontStyle.Bold);
         menu.Items.Add(open);
         menu.Items.Add(new WinForms.ToolStripSeparator());
@@ -59,14 +59,14 @@ public sealed class TrayIcon : IDisposable
 
         menu.Items.Add(new WinForms.ToolStripSeparator());
         menu.Items.Add(new WinForms.ToolStripMenuItem(_vm.Mixer.PlayLabel, null, (_, _) => _vm.Mixer.IsPlaying = !_vm.Mixer.IsPlaying));
-        menu.Items.Add(new WinForms.ToolStripMenuItem(_vm.Focus.IsActive ? $"Pomodoro: {_vm.Focus.StartPauseLabel}" : "Começar foco (Pomodoro)", null, (_, _) => _vm.Focus.StartPause()));
-        menu.Items.Add(new WinForms.ToolStripMenuItem(_vm.ShowWidget ? "Esconder widget" : "Mostrar widget", null, (_, _) => _vm.ShowWidget = !_vm.ShowWidget));
+        menu.Items.Add(new WinForms.ToolStripMenuItem(_vm.Focus.IsActive ? $"Pomodoro: {_vm.Focus.StartPauseLabel}" : Loc.T("Começar foco (Pomodoro)"), null, (_, _) => _vm.Focus.StartPause()));
+        menu.Items.Add(new WinForms.ToolStripMenuItem(_vm.ShowWidget ? Loc.T("Esconder widget") : Loc.T("Mostrar widget"), null, (_, _) => _vm.ShowWidget = !_vm.ShowWidget));
         menu.Items.Add(new WinForms.ToolStripSeparator());
-        menu.Items.Add(new WinForms.ToolStripMenuItem("Restaurar Windows original", null, async (_, _) => await _vm.RestoreAsync())
+        menu.Items.Add(new WinForms.ToolStripMenuItem(Loc.T("Restaurar Windows original"), null, async (_, _) => await _vm.RestoreAsync())
         {
             Enabled = _vm.HasBaseline,
         });
-        menu.Items.Add(new WinForms.ToolStripMenuItem("Sair", null, (_, _) => _exit()));
+        menu.Items.Add(new WinForms.ToolStripMenuItem(Loc.T("Sair"), null, (_, _) => _exit()));
 
         var active = _vm.ActiveTheme?.Name;
         var text = active == null ? "Atmosphere" : $"Atmosphere · {active}";

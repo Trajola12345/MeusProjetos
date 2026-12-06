@@ -21,6 +21,7 @@ public sealed class DayToggle : ObservableObject
 public sealed class ScheduleRuleViewModel : ObservableObject
 {
     private static readonly string[] DayNames = { "D", "S", "T", "Q", "Q", "S", "S" };
+    private static readonly string[] DayNamesEn = { "S", "M", "T", "W", "T", "F", "S" };
     private readonly AutomationViewModel _owner;
     private string _time;
     private ThemeOption? _theme;
@@ -29,8 +30,8 @@ public sealed class ScheduleRuleViewModel : ObservableObject
     {
         _owner = owner;
         _time = rule.Time;
-        _theme = owner.ThemeOptions.FirstOrDefault(o => o.Id == rule.ThemeId) ?? new ThemeOption(rule.ThemeId, "(tema removido)");
-        Days = Enumerable.Range(0, 7).Select(d => new DayToggle(d, DayNames[d], rule.Days.Count == 0 || rule.Days.Contains(d), owner.Save)).ToList();
+        _theme = owner.ThemeOptions.FirstOrDefault(o => o.Id == rule.ThemeId) ?? new ThemeOption(rule.ThemeId, Loc.T("(tema removido)"));
+        Days = Enumerable.Range(0, 7).Select(d => new DayToggle(d, Loc.English ? DayNamesEn[d] : DayNames[d], rule.Days.Count == 0 || rule.Days.Contains(d), owner.Save)).ToList();
         RemoveCommand = new RelayCommand(() => owner.Remove(this));
     }
 
@@ -67,7 +68,7 @@ public sealed class ScheduleRuleViewModel : ObservableObject
 
 public sealed class HotkeyItemViewModel
 {
-    public HotkeyItemViewModel(HotkeyDefinition d, bool unavailable) { Label = d.Label; Gesture = d.Gesture; Unavailable = unavailable; }
+    public HotkeyItemViewModel(HotkeyDefinition d, bool unavailable) { Label = Loc.T(d.Label); Gesture = d.Gesture; Unavailable = unavailable; }
     public string Label { get; }
     public string Gesture { get; }
     public bool Unavailable { get; }
@@ -133,7 +134,7 @@ public sealed class AutomationViewModel : ObservableObject
             var cur = ThemeScheduler.Current(Rules.Select(r => r.ToRule()), DateTime.Now);
             if (cur == null) return "";
             var name = ThemeOptions.FirstOrDefault(o => o.Id == cur.Rule.ThemeId)?.Name ?? cur.Rule.ThemeId;
-            return $"Agora a agenda pede: {name} (desde {cur.Since:HH:mm}).";
+            return Loc.F("Agora a agenda pede: {0} (desde {1}).", name, cur.Since.ToString("HH:mm"));
         }
     }
 

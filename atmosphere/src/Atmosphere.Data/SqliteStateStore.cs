@@ -15,7 +15,7 @@ namespace Atmosphere.Data;
 /// </summary>
 public sealed class SqliteStateStore : IStateStore
 {
-    private const int CurrentSchema = 2;
+    private const int CurrentSchema = 3;
     private readonly string _connectionString;
     private static readonly JsonSerializerOptions Json = new() { WriteIndented = false };
 
@@ -78,6 +78,24 @@ public sealed class SqliteStateStore : IStateStore
                 );
                 CREATE INDEX IF NOT EXISTS ix_focus_started ON focus_sessions(started_at);
                 PRAGMA user_version = 2;
+                """);
+            tx.Commit();
+        }
+        if (version < 3)
+        {
+            using var tx = c.BeginTransaction();
+            Exec(c, tx, """
+                CREATE TABLE IF NOT EXISTS tasks (
+                    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+                    title      TEXT NOT NULL,
+                    created_at TEXT NOT NULL,
+                    done_at    TEXT,
+                    estimate   INTEGER NOT NULL DEFAULT 1,
+                    pomodoros  INTEGER NOT NULL DEFAULT 0,
+                    sort_order INTEGER NOT NULL DEFAULT 0
+                );
+                ALTER TABLE focus_sessions ADD COLUMN task_id INTEGER;
+                PRAGMA user_version = 3;
                 """);
             tx.Commit();
         }
@@ -180,11 +198,12 @@ public sealed class SqliteStateStore : IStateStore
     {
         using var c = Open();
         using var cmd = c.CreateCommand();
-        cmd.CommandText = "INSERT INTO focus_sessions (started_at, seconds, completed, theme_id) VALUES ($at, $s, $c, $t);";
+        cmd.CommandText = "INSERT INTO focus_sessions (started_at, seconds, completed, theme_id, task_id) VALUES ($at, $s, $c, $t, $k);";
         cmd.Parameters.AddWithValue("$at", f.StartedAt.ToUniversalTime().ToString("O", CultureInfo.InvariantCulture));
         cmd.Parameters.AddWithValue("$s", f.Seconds);
         cmd.Parameters.AddWithValue("$c", f.Completed ? 1 : 0);
         cmd.Parameters.AddWithValue("$t", (object?)f.ThemeId ?? DBNull.Value);
+        cmd.Parameters.AddWithValue("$k", (object?)f.TaskId ?? DBNull.Value);
         cmd.ExecuteNonQuery();
     }
 
@@ -192,7 +211,7 @@ public sealed class SqliteStateStore : IStateStore
     {
         using var c = Open();
         using var cmd = c.CreateCommand();
-        cmd.CommandText = "SELECT id, started_at, seconds, completed, theme_id FROM focus_sessions WHERE started_at >= $since ORDER BY started_at;";
+        cmd.CommandText = "SELECT id, started_at, seconds, completed, theme_id, task_id FROM focus_sessions WHERE started_at >= $since ORDER BY started_at;";
         cmd.Parameters.AddWithValue("$since", since.ToUniversalTime().ToString("O", CultureInfo.InvariantCulture));
         using var r = cmd.ExecuteReader();
         var list = new List<FocusSession>();
@@ -204,8 +223,78 @@ public sealed class SqliteStateStore : IStateStore
                 Seconds = r.GetInt32(2),
                 Completed = r.GetInt64(3) == 1,
                 ThemeId = r.IsDBNull(4) ? null : r.GetString(4),
+                TaskId = r.IsDBNull(5) ? null : r.GetInt64(5),
             });
         return list;
+    }
+
+    private static string Iso(DateTimeOffset d) => d.ToUniversalTime().ToString("O", CultureInfo.InvariantCulture);
+
+    public IReadOnlyList<Atmosphere.Core.Focus.TaskItem> GetTasks(DateTimeOffset doneSince)
+    {
+        using var c = Open();
+        using var cmd = c.CreateCommand();
+        cmd.CommandText = "SELECT id, title, created_at, done_at, estimate, pomodoros, sort_order FROM tasks WHERE done_at IS NULL OR done_at >= $since ORDER BY sort_order, id;";
+        cmd.Parameters.AddWithValue("$since", Iso(doneSince));
+        using var r = cmd.ExecuteReader();
+        var list = new List<Atmosphere.Core.Focus.TaskItem>();
+        while (r.Read())
+            list.Add(new Atmosphere.Core.Focus.TaskItem
+            {
+                Id = r.GetInt64(0),
+                Title = r.GetString(1),
+                CreatedAt = DateTimeOffset.Parse(r.GetString(2), CultureInfo.InvariantCulture),
+                DoneAt = r.IsDBNull(3) ? null : DateTimeOffset.Parse(r.GetString(3), CultureInfo.InvariantCulture),
+                Estimate = r.GetInt32(4),
+                Pomodoros = r.GetInt32(5),
+                SortOrder = r.GetInt32(6),
+            });
+        return list;
+    }
+
+    public long AddTask(Atmosphere.Core.Focus.TaskItem t)
+    {
+        using var c = Open();
+        using var cmd = c.CreateCommand();
+        cmd.CommandText = "INSERT INTO tasks (title, created_at, done_at, estimate, pomodoros, sort_order) VALUES ($ti, $c, $d, $e, $p, $o); SELECT last_insert_rowid();";
+        BindTask(cmd, t);
+        t.Id = Convert.ToInt64(cmd.ExecuteScalar(), CultureInfo.InvariantCulture);
+        return t.Id;
+    }
+
+    public void UpdateTask(Atmosphere.Core.Focus.TaskItem t)
+    {
+        using var c = Open();
+        using var cmd = c.CreateCommand();
+        cmd.CommandText = "UPDATE tasks SET title=$ti, created_at=$c, done_at=$d, estimate=$e, pomodoros=$p, sort_order=$o WHERE id=$id;";
+        BindTask(cmd, t);
+        cmd.Parameters.AddWithValue("$id", t.Id);
+        cmd.ExecuteNonQuery();
+    }
+
+    private static void BindTask(SqliteCommand cmd, Atmosphere.Core.Focus.TaskItem t)
+    {
+        cmd.Parameters.AddWithValue("$ti", t.Title);
+        cmd.Parameters.AddWithValue("$c", Iso(t.CreatedAt));
+        cmd.Parameters.AddWithValue("$d", t.DoneAt is { } d ? Iso(d) : DBNull.Value);
+        cmd.Parameters.AddWithValue("$e", t.Estimate);
+        cmd.Parameters.AddWithValue("$p", t.Pomodoros);
+        cmd.Parameters.AddWithValue("$o", t.SortOrder);
+    }
+
+    public void DeleteTask(long id)
+    {
+        using var c = Open();
+        using var cmd = c.CreateCommand();
+        cmd.CommandText = "DELETE FROM tasks WHERE id=$id;";
+        cmd.Parameters.AddWithValue("$id", id);
+        cmd.ExecuteNonQuery();
+    }
+
+    public int CountDoneTasks()
+    {
+        using var c = Open();
+        return Convert.ToInt32(Scalar(c, "SELECT COUNT(*) FROM tasks WHERE done_at IS NOT NULL;"), CultureInfo.InvariantCulture);
     }
 
     private static object? Scalar(SqliteConnection c, string sql)

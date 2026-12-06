@@ -4,9 +4,21 @@ Camada de ambientação para o Windows 11. Você escolhe um ambiente e o Atmosph
 parede, modo claro/escuro, cor de destaque e transparência. Ele guarda o estado original e pode
 desfazer tudo com um clique.
 
-**Versão atual: 0.4.0 (20 ambientes e sons novos).** Arquitetura, limitações e próximas fases estão em
+**Versão atual: 0.5.0 (tarefas, metas, conquistas e inglês).** Arquitetura, limitações e próximas fases estão em
 [docs/ARQUITETURA.md](docs/ARQUITETURA.md). O formato de tema está em
 [docs/FORMATO-DE-TEMA.md](docs/FORMATO-DE-TEMA.md).
+
+## Novidades da v0.5
+
+- **Tarefas do dia ligadas ao Pomodoro** (tela *Foco*): escreva a tarefa e aperte Enter, ajuste quantos Pomodoros
+  ela deve levar (−/+) e clique em *Trabalhar nesta tarefa*. Cada foco concluído conta para ela (ex.: 2/4 🍅) e ela
+  aparece no cartão do Pomodoro e no widget.
+- **Meta diária** de minutos de foco (padrão 100 min) com barra de progresso e sequência de dias batendo a meta.
+- **17 conquistas** (medalhas): primeiro Pomodoro, 10/50/100 Pomodoros, 10 e 50 horas, 3/7/30 dias seguidos,
+  maratona de 8 num dia, metas batidas, madrugador, coruja, tarefas concluídas e explorador de ambientes. Um aviso
+  aparece quando você ganha uma.
+- **App em inglês**: *Configurações → Idioma* (Automático, Português ou English). Automático segue o idioma do
+  Windows. Os 20 ambientes, os sons e as mensagens também foram traduzidos. Reinicie o app para trocar.
 
 ## Novidades da v0.4
 
@@ -69,7 +81,7 @@ desfazer tudo com um clique.
 ## Opção A: instalar (recomendado)
 
 1. Feche a versão antiga, se estiver aberta (menu do ícone na bandeja → *Sair*).
-2. Execute `Atmosphere-Setup-0.4.0.exe`. Como o instalador não tem assinatura digital, o SmartScreen pode avisar
+2. Execute `Atmosphere-Setup-0.5.0.exe`. Como o instalador não tem assinatura digital, o SmartScreen pode avisar
    "O Windows protegeu o computador": clique em **Mais informações → Executar assim mesmo**.
 3. Avance, marque se quer atalho na área de trabalho e conclua. O app abre no final.
 
@@ -116,7 +128,7 @@ dotnet publish src/Atmosphere.App -c Release -r win-x64 --self-contained true `
 Gerar o instalador (precisa do [NSIS 3](https://nsis.sourceforge.io)):
 
 ```powershell
-makensis -DVERSION=0.4.0 -DSRCDIR=..\publish -DOUTFILE=Atmosphere-Setup-0.4.0.exe installer\atmosphere.nsi
+makensis -DVERSION=0.5.0 -DSRCDIR=..\publish -DOUTFILE=Atmosphere-Setup-0.5.0.exe installer\atmosphere.nsi
 ```
 
 Para a atualização automática encontrar uma versão nova, publique um release no GitHub com a tag
@@ -192,6 +204,14 @@ Se algo falhar, o motivo aparece no status e no Histórico. Erros técnicos fica
   (por isso *Nature Zen*, que é claro, não a usa).
 - Se você usava **apresentação de slides** ou **Windows Destaque**, a restauração volta à última imagem
   e avisa para reativar o recurso em Configurações.
+
+### Testes da v0.5
+
+33. **Tarefas.** Em *Foco*, crie 2 tarefas, escolha uma com *Trabalhar nesta tarefa* e conclua um Pomodoro (dá para
+    usar 1 minuto de foco para testar): a tarefa passa a mostrar 1/1 🍅. Marque a caixa para concluí-la.
+34. **Meta e conquistas.** Ajuste a meta para 1 minuto e conclua um foco: a barra enche e aparece "Nova conquista!".
+35. **Inglês.** Em *Configurações → Idioma*, escolha *English*, saia pelo ícone da bandeja e abra de novo: menus,
+    ambientes, sons e mensagens aparecem em inglês. Volte para *Português* da mesma forma.
 
 ### Testes da v0.4
 

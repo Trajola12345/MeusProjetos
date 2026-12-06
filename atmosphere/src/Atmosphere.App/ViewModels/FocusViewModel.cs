@@ -14,6 +14,51 @@ namespace Atmosphere.App.ViewModels;
 public sealed record ThemeOption(string? Id, string Name);
 public sealed record DayBar(string Label, double Minutes, double Height, string Tooltip);
 
+public sealed class TaskRowViewModel : ObservableObject
+{
+    private readonly FocusViewModel _owner;
+    public TaskRowViewModel(FocusViewModel owner, TaskItem item)
+    {
+        _owner = owner; Item = item;
+        RemoveCommand = new RelayCommand(() => owner.RemoveTask(this));
+        SelectCommand = new RelayCommand(() => owner.CurrentTask = this);
+        MoreCommand = new RelayCommand(() => { Item.Estimate = Math.Min(20, Item.Estimate + 1); owner.SaveTask(this); Notify(); });
+        LessCommand = new RelayCommand(() => { Item.Estimate = Math.Max(1, Item.Estimate - 1); owner.SaveTask(this); Notify(); });
+    }
+    public TaskItem Item { get; }
+    public string Title => Item.Title;
+    public bool Done
+    {
+        get => Item.Done;
+        set { if (value == Item.Done) return; Item.DoneAt = value ? DateTimeOffset.Now : null; _owner.SaveTask(this); _owner.TaskCompletionChanged(this); Notify(); }
+    }
+    public string PomodoroText => $"{Item.Pomodoros}/{Item.Estimate} 🍅";
+    public bool IsCurrent => _owner.CurrentTask == this;
+    public ICommand RemoveCommand { get; }
+    public ICommand SelectCommand { get; }
+    public ICommand MoreCommand { get; }
+    public ICommand LessCommand { get; }
+    public void Notify() { OnPropertyChanged(nameof(Done)); OnPropertyChanged(nameof(PomodoroText)); OnPropertyChanged(nameof(IsCurrent)); }
+}
+
+public sealed class AchievementViewModel
+{
+    public AchievementViewModel(AchievementProgress p, bool english)
+    {
+        Glyph = p.Definition.Glyph;
+        Title = english ? p.Definition.TitleEn : p.Definition.Title;
+        Description = english ? p.Definition.DescriptionEn : p.Definition.Description;
+        Unlocked = p.Unlocked; Progress = p.Progress; ProgressText = p.ProgressText;
+    }
+    public string Glyph { get; }
+    public string Title { get; }
+    public string Description { get; }
+    public bool Unlocked { get; }
+    public double Progress { get; }
+    public string ProgressText { get; }
+    public double Opacity => Unlocked ? 1 : 0.45;
+}
+
 /// <summary>Pomodoro, modo foco (sem notificações), troca de ambiente/som entre foco e pausa, e estatísticas.</summary>
 public sealed class FocusViewModel : ObservableObject
 {
@@ -58,9 +103,107 @@ public sealed class FocusViewModel : ObservableObject
         _tick.Tick += (_, _) => { _timer.Tick(); Refresh(); };
         _tick.Start();
 
+        AddTaskCommand = new RelayCommand(AddTask);
+        ClearCurrentTaskCommand = new RelayCommand(() => CurrentTask = null);
         RecoverNotifications();
-        RefreshStats();
+        LoadTasks();
+        RefreshStats(announce: false);
     }
+
+    // ───────────── Tarefas do dia ─────────────
+
+    private TaskRowViewModel? _currentTask;
+    private string _newTaskTitle = "";
+    public ObservableCollection<TaskRowViewModel> Tasks { get; } = new();
+    public ICommand AddTaskCommand { get; }
+    public ICommand ClearCurrentTaskCommand { get; }
+    public string NewTaskTitle { get => _newTaskTitle; set => Set(ref _newTaskTitle, value ?? ""); }
+    public bool HasTasks => Tasks.Count > 0;
+    public string TasksSummary => Tasks.Count == 0 ? "" : Loc.F("{0} de {1} concluídas hoje", Tasks.Count(t => t.Done), Tasks.Count);
+
+    public TaskRowViewModel? CurrentTask
+    {
+        get => _currentTask;
+        set
+        {
+            if (value?.Done == true) value = null;
+            if (!Set(ref _currentTask, value)) return;
+            _settings.Set("tasks.current", value?.Item.Id.ToString());
+            foreach (var t in Tasks) t.Notify();
+            OnPropertyChanged(nameof(CurrentTaskTitle));
+            Changed?.Invoke(this, EventArgs.Empty);
+        }
+    }
+    public string? CurrentTaskTitle => _currentTask?.Title;
+
+    private void LoadTasks()
+    {
+        Tasks.Clear();
+        foreach (var t in _store.GetTasks(DateTimeOffset.Now.Date)) Tasks.Add(new TaskRowViewModel(this, t));
+        var id = _settings.Get("tasks.current");
+        _currentTask = Tasks.FirstOrDefault(t => t.Item.Id.ToString() == id && !t.Done);
+        AfterTasksChanged();
+    }
+
+    private void AddTask()
+    {
+        var title = NewTaskTitle.Trim();
+        if (title.Length == 0) return;
+        var item = new TaskItem { Title = title.Length > 200 ? title[..200] : title, SortOrder = Tasks.Count };
+        _store.AddTask(item);
+        var row = new TaskRowViewModel(this, item);
+        Tasks.Add(row);
+        NewTaskTitle = "";
+        CurrentTask ??= row;
+        AfterTasksChanged();
+    }
+
+    public void RemoveTask(TaskRowViewModel t)
+    {
+        _store.DeleteTask(t.Item.Id);
+        Tasks.Remove(t);
+        if (CurrentTask == t) CurrentTask = Tasks.FirstOrDefault(x => !x.Done);
+        AfterTasksChanged();
+    }
+
+    public void SaveTask(TaskRowViewModel t)
+    {
+        try { _store.UpdateTask(t.Item); } catch (Exception ex) { Log.Write("Salvar tarefa", ex); }
+        AfterTasksChanged();
+    }
+
+    public void TaskCompletionChanged(TaskRowViewModel t)
+    {
+        if (t.Done && CurrentTask == t) CurrentTask = Tasks.FirstOrDefault(x => !x.Done);
+        if (t.Done) RefreshStats();
+    }
+
+    private void AfterTasksChanged()
+    {
+        OnPropertyChanged(nameof(HasTasks));
+        OnPropertyChanged(nameof(TasksSummary));
+        OnPropertyChanged(nameof(CurrentTask));
+        OnPropertyChanged(nameof(CurrentTaskTitle));
+    }
+
+    // ───────────── Metas e conquistas ─────────────
+
+    public ObservableCollection<AchievementViewModel> AchievementList { get; } = new();
+    public event EventHandler<string>? AchievementUnlocked;
+    public int DailyGoalMinutes
+    {
+        get => _settings.GetInt("goal.dailyMinutes", 100);
+        set { _settings.SetInt("goal.dailyMinutes", Math.Clamp(value, 10, 960)); OnPropertyChanged(); RefreshStats(); }
+    }
+    public double GoalProgress => Math.Clamp(_stats.TodayMinutes / Math.Max(1, DailyGoalMinutes), 0, 1);
+    public string GoalLabel => Loc.F("{0} de {1} min", _stats.TodayMinutes.ToString("0"), DailyGoalMinutes);
+    public bool GoalReached => _stats.TodayMinutes >= DailyGoalMinutes;
+    private int _goalStreak;
+    public string GoalStreakLabel => _goalStreak == 1 ? Loc.T("1 dia batendo a meta") : Loc.F("{0} dias seguidos batendo a meta", _goalStreak);
+    public string AchievementsSummary => Loc.F("{0} de {1} conquistas", AchievementList.Count(a => a.Unlocked), AchievementList.Count);
+
+    /// <summary>Idioma das conquistas (definido pelo app).</summary>
+    public static bool English { get; set; }
 
     public ObservableCollection<ThemeOption> ThemeOptions { get; } = new();
     public ObservableCollection<DayBar> Week { get; } = new();
@@ -76,21 +219,22 @@ public sealed class FocusViewModel : ObservableObject
     public bool IsActive => _timer.Phase != PomodoroPhase.Idle;
     public string PhaseLabel => _timer.Phase switch
     {
-        PomodoroPhase.Focus => _timer.IsPaused ? "Foco (pausado)" : "Foco",
-        PomodoroPhase.ShortBreak => _timer.IsPaused ? "Pausa curta (pausada)" : "Pausa curta",
-        PomodoroPhase.LongBreak => _timer.IsPaused ? "Pausa longa (pausada)" : "Pausa longa",
-        _ => "Pronto para focar",
+        PomodoroPhase.Focus => _timer.IsPaused ? Loc.T("Foco (pausado)") : Loc.T("Foco"),
+        PomodoroPhase.ShortBreak => _timer.IsPaused ? Loc.T("Pausa curta (pausada)") : Loc.T("Pausa curta"),
+        PomodoroPhase.LongBreak => _timer.IsPaused ? Loc.T("Pausa longa (pausada)") : Loc.T("Pausa longa"),
+        _ => Loc.T("Pronto para focar"),
     };
     public string Remaining => Format(_timer.Remaining);
     public double Progress => _timer.Phase == PomodoroPhase.Idle ? 0 : _timer.Progress;
-    public string StartPauseLabel => _timer.Phase == PomodoroPhase.Idle ? "Começar foco" : _timer.IsPaused ? "Continuar" : "Pausar";
-    public string SessionsLabel => $"{_timer.CompletedFocusSessions} de {_timer.Settings.SessionsBeforeLongBreak} até a pausa longa";
+    public string StartPauseLabel => _timer.Phase == PomodoroPhase.Idle ? Loc.T("Começar foco") : _timer.IsPaused ? Loc.T("Continuar") : Loc.T("Pausar");
+    public string SessionsLabel => Loc.F("{0} de {1} até a pausa longa", _timer.CompletedFocusSessions, _timer.Settings.SessionsBeforeLongBreak);
 
     // Estatísticas
     public string TodayLabel => FormatMinutes(_stats.TodayMinutes);
+    public string TodayFocusLabel => Loc.F("Hoje: {0} de foco", TodayLabel);
     public string WeekLabel => FormatMinutes(_stats.WeekMinutes);
     public int CompletedToday => _stats.CompletedToday;
-    public string StreakLabel => _stats.StreakDays == 1 ? "1 dia" : $"{_stats.StreakDays} dias";
+    public string StreakLabel => _stats.StreakDays == 1 ? Loc.T("1 dia") : Loc.F("{0} dias", _stats.StreakDays);
 
     // Configurações
     public int FocusMinutes { get => _timer.Settings.FocusMinutes; set { _timer.Settings.FocusMinutes = Math.Clamp(value, 1, 180); _settings.SetInt("pomodoro.focus", _timer.Settings.FocusMinutes); OnPropertyChanged(); Refresh(); } }
@@ -116,7 +260,7 @@ public sealed class FocusViewModel : ObservableObject
     public void SetThemes(IEnumerable<ThemeCardViewModel> themes)
     {
         ThemeOptions.Clear();
-        ThemeOptions.Add(new ThemeOption(null, "Não trocar"));
+        ThemeOptions.Add(new ThemeOption(null, Loc.T("Não trocar")));
         foreach (var t in themes) ThemeOptions.Add(new ThemeOption(t.Id, t.Name));
         OnPropertyChanged(nameof(FocusTheme));
         OnPropertyChanged(nameof(BreakTheme));
@@ -137,7 +281,10 @@ public sealed class FocusViewModel : ObservableObject
             if (c.From == PomodoroPhase.Focus)
             {
                 if (c.FocusElapsed >= TimeSpan.FromMinutes(1))
-                    _store.LogFocusSession(new FocusSession { StartedAt = _focusStartedAt, Seconds = (int)c.FocusElapsed.TotalSeconds, Completed = c.Completed, ThemeId = _activeThemeId() });
+                {
+                    _store.LogFocusSession(new FocusSession { StartedAt = _focusStartedAt, Seconds = (int)c.FocusElapsed.TotalSeconds, Completed = c.Completed, ThemeId = _activeThemeId(), TaskId = _currentTask?.Item.Id });
+                    if (c.Completed && _currentTask != null) { _currentTask.Item.Pomodoros++; SaveTask(_currentTask); _currentTask.Notify(); }
+                }
                 EndFocusMode();
                 RefreshStats();
             }
@@ -187,15 +334,35 @@ public sealed class FocusViewModel : ObservableObject
     /// <summary>Se o app fechou no meio de um foco, devolve as notificações ao abrir.</summary>
     private void RecoverNotifications() => EndFocusMode();
 
-    public void RefreshStats()
+    public void RefreshStats() => RefreshStats(announce: true);
+
+    public void RefreshStats(bool announce)
     {
-        _stats = FocusStatistics.From(_store.GetFocusSessions(DateTimeOffset.Now.AddDays(-60)), DateTime.Now);
+        var all = _store.GetFocusSessions(DateTimeOffset.MinValue);
+        _stats = FocusStatistics.From(all.Where(x => x.StartedAt > DateTimeOffset.Now.AddDays(-60)), DateTime.Now);
+        try
+        {
+            var input = new Achievements.Input(all, _store.CountDoneTasks(), DailyGoalMinutes, DateTime.Now);
+            var res = Achievements.Evaluate(input);
+            _goalStreak = Achievements.GoalStreak(input);
+            AchievementList.Clear();
+            foreach (var a in res.OrderByDescending(a => a.Unlocked).ThenByDescending(a => a.Progress)) AchievementList.Add(new AchievementViewModel(a, English));
+            var seen = (_settings.Get("achievements.seen") ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries).ToHashSet();
+            var fresh = res.Where(a => a.Unlocked && !seen.Contains(a.Definition.Id)).ToList();
+            if (fresh.Count > 0)
+            {
+                _settings.Set("achievements.seen", string.Join(",", seen.Concat(fresh.Select(a => a.Definition.Id))));
+                if (announce) foreach (var a in fresh) AchievementUnlocked?.Invoke(this, English ? a.Definition.TitleEn : a.Definition.Title);
+            }
+        }
+        catch (Exception ex) { Log.Write("Conquistas", ex); }
+        foreach (var p in new[] { nameof(GoalProgress), nameof(GoalLabel), nameof(GoalReached), nameof(GoalStreakLabel), nameof(AchievementsSummary) }) OnPropertyChanged(p);
         Week.Clear();
         var max = Math.Max(30, _stats.Last7Days.Max(d => d.Minutes));
-        var culture = new System.Globalization.CultureInfo("pt-BR");
+        var culture = Loc.Culture;
         foreach (var d in _stats.Last7Days)
             Week.Add(new DayBar(d.Day.ToString("ddd", culture).TrimEnd('.'), d.Minutes, 4 + 96 * d.Minutes / max, $"{d.Day:dd/MM}: {FormatMinutes(d.Minutes)}"));
-        foreach (var p in new[] { nameof(TodayLabel), nameof(WeekLabel), nameof(CompletedToday), nameof(StreakLabel) }) OnPropertyChanged(p);
+        foreach (var p in new[] { nameof(TodayLabel), nameof(TodayFocusLabel), nameof(WeekLabel), nameof(CompletedToday), nameof(StreakLabel) }) OnPropertyChanged(p);
     }
 
     private void Refresh()

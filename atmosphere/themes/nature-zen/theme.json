@@ -68,5 +68,11 @@
     "vscode": {
       "colorTheme": "Quiet Light"
     }
+  },
+  "i18n": {
+    "en": {
+      "name": "Nature — Zen",
+      "description": "Layered mountains, mist and a still lake. Minimal, bright and quiet."
+    }
   }
 }

@@ -79,8 +79,8 @@ public sealed class ThemeEditorViewModel : ObservableObject
         _sourceDir = source?.Directory;
         var m = _base;
 
-        Title = _editing != null ? "Editar tema" : source != null ? $"Novo tema a partir de \"{source.Name}\"" : "Criar tema";
-        _name = source == null ? "" : _editing != null ? m.Name : m.Name + " (meu)";
+        Title = _editing != null ? Loc.T("Editar tema") : source != null ? Loc.F("Novo tema a partir de \"{0}\"", source.Name) : Loc.T("Criar tema");
+        _name = source == null ? "" : _editing != null ? m.Name : m.Name + Loc.T(" (meu)");
         _description = m.Description;
         if (source != null && m.Wallpaper != null)
         {
@@ -100,20 +100,20 @@ public sealed class ThemeEditorViewModel : ObservableObject
 
         void Changed() => OnPropertyChanged(nameof(PreviewText));
         var pal = m.Palette;
-        Background = new ColorFieldViewModel("Fundo", pal.Background, "#16181D", Changed);
-        Surface = new ColorFieldViewModel("Superfície", pal.Surface, "#20232A", Changed);
-        Primary = new ColorFieldViewModel("Principal", pal.Primary, "#4B5563", Changed);
-        Accent = new ColorFieldViewModel("Destaque do app", pal.Accent, "#7C9CBF", Changed);
-        Text = new ColorFieldViewModel("Texto", pal.Text, "#EDEDED", Changed);
-        TextMuted = new ColorFieldViewModel("Texto secundário", pal.TextMuted, "#A0A4AB", Changed);
-        WindowsAccent = new ColorFieldViewModel("Cor de destaque do Windows", m.Windows?.AccentColor ?? pal.Accent, "#7C9CBF", Changed);
+        Background = new ColorFieldViewModel(Loc.T("Fundo"), pal.Background, "#16181D", Changed);
+        Surface = new ColorFieldViewModel(Loc.T("Superfície"), pal.Surface, "#20232A", Changed);
+        Primary = new ColorFieldViewModel(Loc.T("Principal"), pal.Primary, "#4B5563", Changed);
+        Accent = new ColorFieldViewModel(Loc.T("Destaque do app"), pal.Accent, "#7C9CBF", Changed);
+        Text = new ColorFieldViewModel(Loc.T("Texto"), pal.Text, "#EDEDED", Changed);
+        TextMuted = new ColorFieldViewModel(Loc.T("Texto secundário"), pal.TextMuted, "#A0A4AB", Changed);
+        WindowsAccent = new ColorFieldViewModel(Loc.T("Cor de destaque do Windows"), m.Windows?.AccentColor ?? pal.Accent, "#7C9CBF", Changed);
         Colors = new[] { Background, Surface, Primary, Accent, Text, TextMuted };
 
         var amb = m.Audio?.Ambience ?? new List<AmbienceSpec>();
         foreach (var s in SoundCatalog.BuiltIn)
         {
             var a = amb.FirstOrDefault(x => string.Equals(x.Sound, s.Id, StringComparison.OrdinalIgnoreCase));
-            Sounds.Add(new EditorSoundViewModel(s.Id, s.Label, a != null, a?.Volume ?? 0.4));
+            Sounds.Add(new EditorSoundViewModel(s.Id, Loc.T(s.Label), a != null, a?.Volume ?? 0.4));
         }
 
         ChooseImageCommand = new RelayCommand(ChooseImage);
@@ -136,12 +136,12 @@ public sealed class ThemeEditorViewModel : ObservableObject
 
     public static IReadOnlyList<Choice> FitOptions { get; } = new Choice[]
     {
-        new("fill", "Preencher"), new("fit", "Ajustar"), new("stretch", "Esticar"), new("center", "Centralizar"), new("tile", "Lado a lado"), new("span", "Estender (vários monitores)"),
+        new("fill", Loc.T("Preencher")), new("fit", Loc.T("Ajustar")), new("stretch", Loc.T("Esticar")), new("center", Loc.T("Centralizar")), new("tile", Loc.T("Lado a lado")), new("span", Loc.T("Estender (vários monitores)")),
     };
-    public static IReadOnlyList<Choice> ModeOptions { get; } = new Choice[] { new("dark", "Escuro"), new("light", "Claro"), new("keep", "Não alterar") };
+    public static IReadOnlyList<Choice> ModeOptions { get; } = new Choice[] { new("dark", Loc.T("Escuro")), new("light", Loc.T("Claro")), new("keep", Loc.T("Não alterar")) };
     public static IReadOnlyList<Choice> OfficeOptions { get; } = new Choice[]
     {
-        new("", "Não alterar"), new("black", "Preto"), new("darkGray", "Cinza-escuro"), new("colorful", "Colorido"), new("white", "Branco"), new("system", "Seguir o Windows"),
+        new("", Loc.T("Não alterar")), new("black", Loc.T("Preto")), new("darkGray", Loc.T("Cinza-escuro")), new("colorful", Loc.T("Colorido")), new("white", Loc.T("Branco")), new("system", Loc.T("Seguir o Windows")),
     };
     public static IReadOnlyList<string> VsCodeThemes { get; } = new[]
     {
@@ -152,7 +152,7 @@ public sealed class ThemeEditorViewModel : ObservableObject
     public string Name { get => _name; set { Set(ref _name, value); OnPropertyChanged(nameof(PreviewText)); } }
     public string Description { get => _description; set => Set(ref _description, value); }
     public ImageSource? Preview { get => _preview; private set => Set(ref _preview, value); }
-    public string ImageLabel => _imagePath == null ? "Nenhuma imagem (o papel de parede atual será mantido)" : Path.GetFileName(_imagePath);
+    public string ImageLabel => _imagePath == null ? Loc.T("Nenhuma imagem (o papel de parede atual será mantido)") : Path.GetFileName(_imagePath);
     public Choice Fit { get => _fit; set { if (value != null) Set(ref _fit, value); } }
     public Choice Mode { get => _mode; set { if (value != null) Set(ref _mode, value); } }
     public Choice Office { get => _office; set { if (value != null) Set(ref _office, value); } }
@@ -161,7 +161,7 @@ public sealed class ThemeEditorViewModel : ObservableObject
     public bool AccentOnTaskbar { get => _accentOnTaskbar; set => Set(ref _accentOnTaskbar, value); }
     public bool AccentOnTitleBars { get => _accentOnTitleBars; set => Set(ref _accentOnTitleBars, value); }
     public bool Transparency { get => _transparency; set => Set(ref _transparency, value); }
-    public string PreviewText => string.IsNullOrWhiteSpace(_name) ? "Seu tema" : _name;
+    public string PreviewText => string.IsNullOrWhiteSpace(_name) ? Loc.T("Seu tema") : _name;
     public string? Error { get => _error; private set => Set(ref _error, value); }
 
     /// <summary>Id do tema salvo (preenchido por <see cref="Save"/>).</summary>
@@ -171,12 +171,12 @@ public sealed class ThemeEditorViewModel : ObservableObject
     {
         var dlg = new Microsoft.Win32.OpenFileDialog
         {
-            Title = "Escolha a imagem do papel de parede",
-            Filter = "Imagens (*.jpg;*.jpeg;*.png;*.bmp)|*.jpg;*.jpeg;*.png;*.bmp",
+            Title = Loc.T("Escolha a imagem do papel de parede"),
+            Filter = Loc.T("Imagens (*.jpg;*.jpeg;*.png;*.bmp)|*.jpg;*.jpeg;*.png;*.bmp"),
         };
         if (dlg.ShowDialog() != true) return;
         var preview = LoadPreview(dlg.FileName);
-        if (preview == null) { Error = "Não consegui abrir essa imagem."; return; }
+        if (preview == null) { Error = Loc.T("Não consegui abrir essa imagem."); return; }
         _imagePath = dlg.FileName;
         Preview = preview;
         OnPropertyChanged(nameof(ImageLabel));
@@ -194,7 +194,7 @@ public sealed class ThemeEditorViewModel : ObservableObject
             Accent.Color = p.Accent; Text.Color = p.Text; TextMuted.Color = p.TextMuted; WindowsAccent.Color = p.WindowsAccent;
             Mode = ModeOptions.First(m => m.Value == (p.IsDark ? "dark" : "light"));
         }
-        catch (Exception ex) { Error = "Não consegui ler as cores da imagem: " + ex.Message; }
+        catch (Exception ex) { Error = Loc.T("Não consegui ler as cores da imagem: ") + ex.Message; }
     }
 
     /// <summary>Reduz a imagem para 64 px de largura e devolve os pixels em RGB.</summary>
@@ -225,7 +225,7 @@ public sealed class ThemeEditorViewModel : ObservableObject
     public bool Save()
     {
         Error = null;
-        if (string.IsNullOrWhiteSpace(Name)) { Error = "Dê um nome ao tema."; return false; }
+        if (string.IsNullOrWhiteSpace(Name)) { Error = Loc.T("Dê um nome ao tema."); return false; }
 
         var id = _editing?.Id ?? ThemeIds.FromName(Name, _takenIds);
         var dir = _editing?.Directory ?? Path.Combine(_userThemesDirectory, id);
@@ -233,7 +233,7 @@ public sealed class ThemeEditorViewModel : ObservableObject
         m.Id = id;
         m.Name = Name.Trim();
         m.Description = Description?.Trim() ?? "";
-        m.Author = string.IsNullOrWhiteSpace(m.Author) || _editing == null ? "Você" : m.Author;
+        m.Author = string.IsNullOrWhiteSpace(m.Author) || _editing == null ? Loc.T("Você") : m.Author;
         m.Palette = new ThemePalette
         {
             Background = Background.Hex, Surface = Surface.Hex, Primary = Primary.Hex, Accent = Accent.Hex,
@@ -301,7 +301,7 @@ public sealed class ThemeEditorViewModel : ObservableObject
         }
         catch (Exception ex)
         {
-            Error = "Não foi possível salvar: " + ex.Message;
+            Error = Loc.T("Não foi possível salvar: ") + ex.Message;
             Log.Write("Editor de tema", ex);
             return false;
         }
@@ -315,7 +315,7 @@ public sealed class ThemeEditorViewModel : ObservableObject
     {
         Palette = new ThemePalette(),
         Windows = new WindowsAppearanceSpec { Mode = "dark" },
-        Tags = new List<string> { "meu tema" },
+        Tags = new List<string> { Loc.T("meu tema") },
     };
 
     private static ThemeManifest Clone(ThemeManifest m) =>

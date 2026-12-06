@@ -63,5 +63,11 @@
     "vscode": {
       "colorTheme": "Tomorrow Night Blue"
     }
+  },
+  "i18n": {
+    "en": {
+      "name": "Night train",
+      "description": "A lit train crossing a bridge under the moon, reflected in the lake. The rhythm of the rails helps you unwind."
+    }
   }
 }

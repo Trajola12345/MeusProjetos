@@ -80,7 +80,7 @@ public sealed class MixerViewModel : ObservableObject
         _mic.Changed += (_, inUse) => Application.Current?.Dispatcher.BeginInvoke(() =>
         {
             _engine.Mixer.Ducked = inUse && MuteOnMicrophone;
-            MicStatus = inUse && MuteOnMicrophone ? $"Silenciado: microfone em uso{(_mic.ProcessName is { } p ? $" ({p})" : "")}" : "";
+            MicStatus = inUse && MuteOnMicrophone ? Loc.T("Silenciado: microfone em uso") + (_mic.ProcessName is { } p ? $" ({p})" : "") : "";
         });
 
         BuildChannels();
@@ -91,7 +91,7 @@ public sealed class MixerViewModel : ObservableObject
 
     public ObservableCollection<SoundChannelViewModel> Channels { get; } = new();
     public IEnumerable<SoundChannelViewModel> ActiveChannels => Channels.Where(c => c.IsOn);
-    public string ActiveSummary => ActiveChannels.Any() ? string.Join(" · ", ActiveChannels.Select(c => c.Label)) : "Nenhum som ligado";
+    public string ActiveSummary => ActiveChannels.Any() ? string.Join(" · ", ActiveChannels.Select(c => c.Label)) : Loc.T("Nenhum som ligado");
 
     public ICommand TogglePlayCommand { get; }
     public ICommand StopAllCommand { get; }
@@ -113,7 +113,7 @@ public sealed class MixerViewModel : ObservableObject
         }
     }
 
-    public string PlayLabel => IsPlaying ? "Pausar sons" : "Tocar sons";
+    public string PlayLabel => IsPlaying ? Loc.T("Pausar sons") : Loc.T("Tocar sons");
 
     public double MasterVolume
     {
@@ -146,10 +146,10 @@ public sealed class MixerViewModel : ObservableObject
     {
         Channels.Clear();
         foreach (var s in SoundCatalog.BuiltIn)
-            Channels.Add(new SoundChannelViewModel(this, s.Id, s.Label, s.Category, false));
+            Channels.Add(new SoundChannelViewModel(this, s.Id, Loc.T(s.Label), Loc.T(s.Category), false));
         Directory.CreateDirectory(SoundsDirectory);
         foreach (var f in Directory.EnumerateFiles(SoundsDirectory).Where(IsAudioFile).OrderBy(f => f))
-            Channels.Add(new SoundChannelViewModel(this, "file:" + f, Path.GetFileNameWithoutExtension(f), "Meus sons", true));
+            Channels.Add(new SoundChannelViewModel(this, "file:" + f, Path.GetFileNameWithoutExtension(f), Loc.T("Meus sons"), true));
     }
 
     private static bool IsAudioFile(string f) =>
@@ -210,8 +210,8 @@ public sealed class MixerViewModel : ObservableObject
     {
         var dlg = new Microsoft.Win32.OpenFileDialog
         {
-            Title = "Adicionar som",
-            Filter = "Áudio (*.mp3;*.wav;*.wma;*.m4a)|*.mp3;*.wav;*.wma;*.m4a;*.aac",
+            Title = Loc.T("Adicionar som"),
+            Filter = Loc.T("Áudio (*.mp3;*.wav;*.wma;*.m4a)|*.mp3;*.wav;*.wma;*.m4a;*.aac"),
             Multiselect = true,
         };
         if (dlg.ShowDialog() != true) return;
@@ -223,7 +223,7 @@ public sealed class MixerViewModel : ObservableObject
                 var target = Path.Combine(SoundsDirectory, Path.GetFileName(f));
                 File.Copy(f, target, overwrite: true);
                 if (Channels.All(c => c.Id != "file:" + target))
-                    Channels.Add(new SoundChannelViewModel(this, "file:" + target, Path.GetFileNameWithoutExtension(target), "Meus sons", true));
+                    Channels.Add(new SoundChannelViewModel(this, "file:" + target, Path.GetFileNameWithoutExtension(target), Loc.T("Meus sons"), true));
             }
             catch (Exception ex) { Log.Write("Adicionar som", ex); }
         }
@@ -242,7 +242,7 @@ public sealed class MixerViewModel : ObservableObject
             {
                 var ch = Channels.FirstOrDefault(c => c.Id == saved.Id);
                 if (ch == null && saved.Id.StartsWith("file:") && File.Exists(saved.Id[5..]))
-                    Channels.Add(ch = new SoundChannelViewModel(this, saved.Id, Path.GetFileNameWithoutExtension(saved.Id[5..]), "Do tema", true));
+                    Channels.Add(ch = new SoundChannelViewModel(this, saved.Id, Path.GetFileNameWithoutExtension(saved.Id[5..]), Loc.T("Do tema"), true));
                 if (ch == null) continue;
                 ch.Load(saved.On, saved.Volume);
                 OnChannelChanged(ch);

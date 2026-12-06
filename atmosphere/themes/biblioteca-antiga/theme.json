@@ -63,5 +63,11 @@
     "vscode": {
       "colorTheme": "Kimbie Dark"
     }
+  },
+  "i18n": {
+    "en": {
+      "name": "Old library",
+      "description": "Floor-to-ceiling shelves, a wooden ladder, light through the window and a candle by an open book."
+    }
   }
 }

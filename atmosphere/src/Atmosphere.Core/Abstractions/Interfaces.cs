@@ -37,6 +37,13 @@ public interface IStateStore
 
     void LogFocusSession(FocusSession session);
     IReadOnlyList<FocusSession> GetFocusSessions(DateTimeOffset since);
+
+    /// <summary>Tarefas ainda abertas + as concluídas desde <paramref name="doneSince"/>.</summary>
+    IReadOnlyList<Focus.TaskItem> GetTasks(DateTimeOffset doneSince);
+    long AddTask(Focus.TaskItem task);
+    void UpdateTask(Focus.TaskItem task);
+    void DeleteTask(long id);
+    int CountDoneTasks();
 }
 
 public sealed record IntegrationDetection(bool Installed, string Detail);

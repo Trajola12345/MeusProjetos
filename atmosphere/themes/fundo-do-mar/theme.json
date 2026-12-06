@@ -62,5 +62,11 @@
     "vscode": {
       "colorTheme": "Abyss"
     }
+  },
+  "i18n": {
+    "en": {
+      "name": "Under the sea",
+      "description": "Sunbeams through the water, colorful corals and schools of fish. Calm and blue."
+    }
   }
 }

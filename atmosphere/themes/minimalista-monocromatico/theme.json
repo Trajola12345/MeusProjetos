@@ -58,5 +58,11 @@
     "vscode": {
       "colorTheme": "Default Light Modern"
     }
+  },
+  "i18n": {
+    "en": {
+      "name": "Minimal monochrome",
+      "description": "White, gray and a black circle. Nothing to distract you: just you and your work."
+    }
   }
 }

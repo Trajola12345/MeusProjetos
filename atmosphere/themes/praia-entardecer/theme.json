@@ -63,5 +63,11 @@
     "vscode": {
       "colorTheme": "Tomorrow Night Blue"
     }
+  },
+  "i18n": {
+    "en": {
+      "name": "Beach at sunset",
+      "description": "The sun setting over the sea, a lilac and orange sky and the sound of waves. Wind down at the end of the day."
+    }
   }
 }
