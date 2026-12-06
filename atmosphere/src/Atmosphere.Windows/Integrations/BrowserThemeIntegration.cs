@@ -191,12 +191,18 @@ public sealed class BrowserThemeIntegration : IAppIntegration
 
     public string InstallState(Browser b) => $"{b}: {(IsThemeLoaded(b) ? "tema instalado" : "falta instalar")}";
 
-    /// <summary>Abre a página de extensões do navegador (o usuário escolhe "Carregar sem compactação" e cola a pasta).</summary>
-    public static bool OpenExtensionsPage(Browser b)
+    /// <summary>Endereço da página de extensões (o usuário cola na barra de endereço).</summary>
+    public static string ExtensionsAddress(Browser b) => b == Browser.Chrome ? "chrome://extensions" : "edge://extensions";
+
+    /// <summary>
+    /// Abre o navegador numa janela nova. O Chrome (e o Edge) ignoram endereços chrome:// / edge:// passados pela
+    /// linha de comando, por segurança; por isso o app mostra o endereço para o usuário colar.
+    /// </summary>
+    public static bool OpenBrowser(Browser b)
     {
         var exe = ExePath(b);
         if (exe == null) return false;
-        Process.Start(new ProcessStartInfo(exe, b == Browser.Chrome ? "chrome://extensions" : "edge://extensions") { UseShellExecute = false });
+        Process.Start(new ProcessStartInfo(exe, "--new-window") { UseShellExecute = false });
         return true;
     }
 }

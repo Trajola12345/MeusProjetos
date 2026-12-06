@@ -70,15 +70,43 @@ public sealed class IntegrationsViewModel : ObservableObject
     public ICommand InstallEdgeCommand { get; }
     public ICommand OpenBrowserFolderCommand { get; }
 
+    // Guia passo a passo da instalação no navegador.
+    private Browser? _guide;
+    public bool ShowGuide => _guide != null;
+    public string GuideTitle => _guide == Browser.Edge ? "Instalar o tema no Edge" : "Instalar o tema no Chrome";
+    public string GuideAddress => _guide is { } b ? BrowserThemeIntegration.ExtensionsAddress(b) : "";
+    public string GuideDevMode => _guide == Browser.Edge
+        ? "Ligue a chave \"Modo de desenvolvedor\" (no menu da esquerda, lá embaixo)."
+        : "Ligue a chave \"Modo do desenvolvedor\" (no canto superior direito).";
+    public string GuideLoad => _guide == Browser.Edge
+        ? "Clique em \"Carregar descompactada\". Na janela de pasta, clique na barra de endereço lá em cima, aperte Ctrl+V e Enter, e clique em \"Selecionar pasta\"."
+        : "Clique em \"Carregar sem compactação\". Na janela de pasta, clique na barra de endereço lá em cima, aperte Ctrl+V e Enter, e clique em \"Selecionar pasta\".";
+    public ICommand CopyAddressCommand => new RelayCommand(() => Copy(GuideAddress, "Endereço copiado. Cole na barra de endereço do navegador e aperte Enter."));
+    public ICommand CopyFolderCommand => new RelayCommand(() => { _browser?.EnsureFolder(); Copy(BrowserFolder, "Pasta copiada. Cole na janela de escolher pasta (Ctrl+V)."); });
+    public ICommand CloseGuideCommand => new RelayCommand(() => SetGuide(null));
+
+    private void SetGuide(Browser? b)
+    {
+        _guide = b;
+        foreach (var n in new[] { nameof(ShowGuide), nameof(GuideTitle), nameof(GuideAddress), nameof(GuideDevMode), nameof(GuideLoad) }) OnPropertyChanged(n);
+    }
+
+    private void Copy(string text, string message)
+    {
+        try { Clipboard.SetText(text); _notify(message, false); }
+        catch (Exception ex) { _notify("Não consegui copiar: " + ex.Message, true); }
+    }
+
     private void Install(Browser b)
     {
         if (_browser == null) return;
         try
         {
             _browser.EnsureFolder();
-            Clipboard.SetText(_browser.Folder);
-            BrowserThemeIntegration.OpenExtensionsPage(b);
-            _notify($"Abri a página de extensões do {b}. Ligue o \"Modo do desenvolvedor\", clique em \"Carregar sem compactação\" e cole a pasta (já está na área de transferência): {_browser.Folder}", false);
+            SetGuide(b);
+            Clipboard.SetText(BrowserThemeIntegration.ExtensionsAddress(b)); // passo 1 já copiado
+            BrowserThemeIntegration.OpenBrowser(b);
+            _notify($"Abri o {b} e copiei o endereço {BrowserThemeIntegration.ExtensionsAddress(b)}: cole na barra de endereço e siga os passos na tela Aplicativos.", false);
         }
         catch (Exception ex) { _notify("Não foi possível abrir o navegador: " + ex.Message, true); }
     }
