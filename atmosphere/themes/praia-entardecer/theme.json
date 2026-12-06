@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "id": "praia-entardecer",
+  "name": "Praia ao entardecer",
+  "description": "Sol se pondo no mar, céu lilás e laranja e o som das ondas. Para desacelerar no fim do dia.",
+  "version": "1.0.0",
+  "author": "Atmosphere",
+  "tags": [
+    "descansar",
+    "mar",
+    "pôr do sol",
+    "quente"
+  ],
+  "palette": {
+    "background": "#1F2238",
+    "surface": "#2A2D48",
+    "primary": "#8A4F7D",
+    "accent": "#FF9D5C",
+    "text": "#FBEDE2",
+    "textMuted": "#C9B3B8",
+    "extra": [
+      "#F08A5D",
+      "#FFC78A"
+    ]
+  },
+  "wallpaper": {
+    "file": "wallpaper.jpg",
+    "fit": "fill",
+    "backgroundColor": "#1F2238"
+  },
+  "windows": {
+    "mode": "dark",
+    "accentColor": "#E07A4A",
+    "accentOnStartAndTaskbar": true,
+    "accentOnTitleBars": true,
+    "transparency": true
+  },
+  "audio": {
+    "ambience": [
+      {
+        "sound": "sea",
+        "volume": 0.6
+      },
+      {
+        "sound": "wind",
+        "volume": 0.12
+      }
+    ]
+  },
+  "widgets": {
+    "clock": true,
+    "pomodoro": true,
+    "tasks": true,
+    "style": "warm"
+  },
+  "apps": {
+    "office": {
+      "theme": "darkGray"
+    },
+    "browsers": {
+      "enabled": true
+    },
+    "vscode": {
+      "colorTheme": "Tomorrow Night Blue"
+    }
+  }
+}

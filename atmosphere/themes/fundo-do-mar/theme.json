@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 1,
+  "id": "fundo-do-mar",
+  "name": "Fundo do mar",
+  "description": "Raios de sol atravessando a água, corais coloridos e cardumes. Calmo e azul.",
+  "version": "1.0.0",
+  "author": "Atmosphere",
+  "tags": [
+    "descansar",
+    "oceano",
+    "azul"
+  ],
+  "palette": {
+    "background": "#06263A",
+    "surface": "#0B3550",
+    "primary": "#0D5C80",
+    "accent": "#3FD0E0",
+    "text": "#E2F7FB",
+    "textMuted": "#8FBFCC",
+    "extra": [
+      "#E0607E",
+      "#F2A65A"
+    ]
+  },
+  "wallpaper": {
+    "file": "wallpaper.jpg",
+    "fit": "fill",
+    "backgroundColor": "#06263A"
+  },
+  "windows": {
+    "mode": "dark",
+    "accentColor": "#1F9FB8",
+    "accentOnStartAndTaskbar": true,
+    "accentOnTitleBars": true,
+    "transparency": true
+  },
+  "audio": {
+    "ambience": [
+      {
+        "sound": "stream",
+        "volume": 0.35
+      },
+      {
+        "sound": "brown-noise",
+        "volume": 0.25
+      }
+    ]
+  },
+  "widgets": {
+    "clock": true,
+    "pomodoro": true,
+    "tasks": true,
+    "style": "cool"
+  },
+  "apps": {
+    "office": {
+      "theme": "darkGray"
+    },
+    "browsers": {
+      "enabled": true
+    },
+    "vscode": {
+      "colorTheme": "Abyss"
+    }
+  }
+}

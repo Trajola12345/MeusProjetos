@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "id": "templo-zen",
+  "name": "Templo zen",
+  "description": "Portal vermelho, sol nascente, galhos de cerejeira e areia rastelada. Paz e foco.",
+  "version": "1.0.0",
+  "author": "Atmosphere",
+  "tags": [
+    "meditar",
+    "concentrar",
+    "japão",
+    "claro"
+  ],
+  "palette": {
+    "background": "#F3E6D3",
+    "surface": "#FBF5EC",
+    "primary": "#A8322B",
+    "accent": "#C2463C",
+    "text": "#2E2420",
+    "textMuted": "#7A6A5E",
+    "extra": [
+      "#F2A8B8",
+      "#C9B8A6"
+    ]
+  },
+  "wallpaper": {
+    "file": "wallpaper.jpg",
+    "fit": "fill",
+    "backgroundColor": "#F3E6D3"
+  },
+  "windows": {
+    "mode": "light",
+    "accentColor": "#A8322B",
+    "accentOnStartAndTaskbar": false,
+    "accentOnTitleBars": true,
+    "transparency": true
+  },
+  "audio": {
+    "ambience": [
+      {
+        "sound": "stream",
+        "volume": 0.3
+      },
+      {
+        "sound": "wind",
+        "volume": 0.2
+      }
+    ]
+  },
+  "widgets": {
+    "clock": true,
+    "pomodoro": true,
+    "tasks": true,
+    "style": "minimal"
+  },
+  "apps": {
+    "office": {
+      "theme": "white"
+    },
+    "browsers": {
+      "enabled": true
+    },
+    "vscode": {
+      "colorTheme": "Solarized Light"
+    }
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 1,
+  "id": "estacao-espacial",
+  "name": "Estação espacial",
+  "description": "Em órbita: painéis solares, a curva azul da Terra e o zumbido calmo da nave.",
+  "version": "1.0.0",
+  "author": "Atmosphere",
+  "tags": [
+    "programar",
+    "espaço",
+    "futurista"
+  ],
+  "palette": {
+    "background": "#05070F",
+    "surface": "#0D1220",
+    "primary": "#1B2C5C",
+    "accent": "#6FC3FF",
+    "text": "#E6EEFA",
+    "textMuted": "#93A2B9",
+    "extra": [
+      "#C9A64A",
+      "#2F6E4A"
+    ]
+  },
+  "wallpaper": {
+    "file": "wallpaper.jpg",
+    "fit": "fill",
+    "backgroundColor": "#05070F"
+  },
+  "windows": {
+    "mode": "dark",
+    "accentColor": "#3A7BD5",
+    "accentOnStartAndTaskbar": true,
+    "accentOnTitleBars": true,
+    "transparency": true
+  },
+  "audio": {
+    "ambience": [
+      {
+        "sound": "ship",
+        "volume": 0.5
+      },
+      {
+        "sound": "brown-noise",
+        "volume": 0.2
+      }
+    ]
+  },
+  "widgets": {
+    "clock": true,
+    "pomodoro": true,
+    "tasks": true,
+    "style": "futuristic"
+  },
+  "apps": {
+    "office": {
+      "theme": "black"
+    },
+    "browsers": {
+      "enabled": true
+    },
+    "vscode": {
+      "colorTheme": "Abyss"
+    }
+  }
+}

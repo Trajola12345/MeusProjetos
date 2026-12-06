@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "id": "fazenda-amanhecer",
+  "name": "Fazenda ao amanhecer",
+  "description": "O sol nascendo atrás das colinas, celeiro vermelho e plantação. Começo de dia leve.",
+  "version": "1.0.0",
+  "author": "Atmosphere",
+  "tags": [
+    "manhã",
+    "campo",
+    "claro",
+    "natureza"
+  ],
+  "palette": {
+    "background": "#F7EFE0",
+    "surface": "#FFFBF3",
+    "primary": "#5E8A44",
+    "accent": "#D9772E",
+    "text": "#2E2A20",
+    "textMuted": "#6E6656",
+    "extra": [
+      "#A83A2E",
+      "#FFE0A8"
+    ]
+  },
+  "wallpaper": {
+    "file": "wallpaper.jpg",
+    "fit": "fill",
+    "backgroundColor": "#F7EFE0"
+  },
+  "windows": {
+    "mode": "light",
+    "accentColor": "#4F7F38",
+    "accentOnStartAndTaskbar": false,
+    "accentOnTitleBars": true,
+    "transparency": true
+  },
+  "audio": {
+    "ambience": [
+      {
+        "sound": "forest",
+        "volume": 0.5
+      },
+      {
+        "sound": "wind",
+        "volume": 0.15
+      }
+    ]
+  },
+  "widgets": {
+    "clock": true,
+    "pomodoro": true,
+    "tasks": true,
+    "style": "warm"
+  },
+  "apps": {
+    "office": {
+      "theme": "colorful"
+    },
+    "browsers": {
+      "enabled": true
+    },
+    "vscode": {
+      "colorTheme": "Light+"
+    }
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "id": "cyberpunk-neon",
+  "name": "Cyberpunk neon",
+  "description": "Cidade de prédios infinitos, letreiros em rosa e ciano e chuva fina caindo à noite.",
+  "version": "1.0.0",
+  "author": "Atmosphere",
+  "tags": [
+    "programar",
+    "noite",
+    "neon",
+    "chuva"
+  ],
+  "palette": {
+    "background": "#0A0614",
+    "surface": "#160B26",
+    "primary": "#5A1450",
+    "accent": "#FF2E88",
+    "text": "#F5E9FF",
+    "textMuted": "#B49AC9",
+    "extra": [
+      "#33E1FF",
+      "#B84DFF"
+    ]
+  },
+  "wallpaper": {
+    "file": "wallpaper.jpg",
+    "fit": "fill",
+    "backgroundColor": "#0A0614"
+  },
+  "windows": {
+    "mode": "dark",
+    "accentColor": "#D6246E",
+    "accentOnStartAndTaskbar": true,
+    "accentOnTitleBars": true,
+    "transparency": true
+  },
+  "audio": {
+    "ambience": [
+      {
+        "sound": "rain",
+        "volume": 0.4
+      },
+      {
+        "sound": "ship",
+        "volume": 0.18
+      }
+    ]
+  },
+  "widgets": {
+    "clock": true,
+    "pomodoro": true,
+    "tasks": true,
+    "style": "neon"
+  },
+  "apps": {
+    "office": {
+      "theme": "black"
+    },
+    "browsers": {
+      "enabled": true
+    },
+    "vscode": {
+      "colorTheme": "Red"
+    }
+  }
+}

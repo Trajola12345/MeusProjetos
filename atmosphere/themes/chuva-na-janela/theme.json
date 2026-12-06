@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "id": "chuva-na-janela",
+  "name": "Chuva na janela",
+  "description": "Gotas escorrendo no vidro e as luzes da cidade desfocadas lá fora. Noite aconchegante para estudar.",
+  "version": "1.0.0",
+  "author": "Atmosphere",
+  "tags": [
+    "estudar",
+    "chuva",
+    "cidade",
+    "noite"
+  ],
+  "palette": {
+    "background": "#0D1424",
+    "surface": "#16203A",
+    "primary": "#2A3A5C",
+    "accent": "#FFB35C",
+    "text": "#ECEFF6",
+    "textMuted": "#A3ACC0",
+    "extra": [
+      "#6BC7FF",
+      "#FF6B6B"
+    ]
+  },
+  "wallpaper": {
+    "file": "wallpaper.jpg",
+    "fit": "fill",
+    "backgroundColor": "#0D1424"
+  },
+  "windows": {
+    "mode": "dark",
+    "accentColor": "#C98A3C",
+    "accentOnStartAndTaskbar": true,
+    "accentOnTitleBars": true,
+    "transparency": true
+  },
+  "audio": {
+    "ambience": [
+      {
+        "sound": "rain",
+        "volume": 0.55
+      },
+      {
+        "sound": "wind",
+        "volume": 0.1
+      }
+    ]
+  },
+  "widgets": {
+    "clock": true,
+    "pomodoro": true,
+    "tasks": true,
+    "style": "warm"
+  },
+  "apps": {
+    "office": {
+      "theme": "black"
+    },
+    "browsers": {
+      "enabled": true
+    },
+    "vscode": {
+      "colorTheme": "Default Dark Modern"
+    }
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "id": "montanha-nevada",
+  "name": "Montanha nevada",
+  "description": "Picos cobertos de neve, pinheiros e flocos caindo devagar. Claro, frio e silencioso.",
+  "version": "1.0.0",
+  "author": "Atmosphere",
+  "tags": [
+    "concentrar",
+    "inverno",
+    "neve",
+    "claro"
+  ],
+  "palette": {
+    "background": "#EEF3F7",
+    "surface": "#FFFFFF",
+    "primary": "#5E7690",
+    "accent": "#3B6EA5",
+    "text": "#1E2B38",
+    "textMuted": "#5A6B7C",
+    "extra": [
+      "#CFE0EE",
+      "#8FA6BD"
+    ]
+  },
+  "wallpaper": {
+    "file": "wallpaper.jpg",
+    "fit": "fill",
+    "backgroundColor": "#EEF3F7"
+  },
+  "windows": {
+    "mode": "light",
+    "accentColor": "#3B6EA5",
+    "accentOnStartAndTaskbar": false,
+    "accentOnTitleBars": true,
+    "transparency": true
+  },
+  "audio": {
+    "ambience": [
+      {
+        "sound": "wind",
+        "volume": 0.45
+      },
+      {
+        "sound": "brown-noise",
+        "volume": 0.12
+      }
+    ]
+  },
+  "widgets": {
+    "clock": true,
+    "pomodoro": true,
+    "tasks": true,
+    "style": "minimal"
+  },
+  "apps": {
+    "office": {
+      "theme": "white"
+    },
+    "browsers": {
+      "enabled": true
+    },
+    "vscode": {
+      "colorTheme": "Quiet Light"
+    }
+  }
+}
