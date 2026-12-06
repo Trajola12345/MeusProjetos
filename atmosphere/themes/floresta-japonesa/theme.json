@@ -1,0 +1,71 @@
+{
+  "schemaVersion": 1,
+  "id": "floresta-japonesa",
+  "name": "Floresta japonesa",
+  "description": "Bambuzal alto com luz filtrada, trilha de pedras e uma lanterna de pedra. Verde e tranquilo.",
+  "version": "1.0.0",
+  "author": "Atmosphere",
+  "tags": [
+    "concentrar",
+    "meditar",
+    "verde",
+    "natureza"
+  ],
+  "palette": {
+    "background": "#EEF5E6",
+    "surface": "#FAFDF6",
+    "primary": "#2F5E2C",
+    "accent": "#4E8A3E",
+    "text": "#1E2A1C",
+    "textMuted": "#5E6E58",
+    "extra": [
+      "#A9CC94",
+      "#FFD27A"
+    ]
+  },
+  "wallpaper": {
+    "file": "wallpaper.jpg",
+    "fit": "fill",
+    "backgroundColor": "#EEF5E6"
+  },
+  "windows": {
+    "mode": "light",
+    "accentColor": "#3E7A34",
+    "accentOnStartAndTaskbar": false,
+    "accentOnTitleBars": true,
+    "transparency": true
+  },
+  "audio": {
+    "ambience": [
+      {
+        "sound": "wind",
+        "volume": 0.35
+      },
+      {
+        "sound": "forest",
+        "volume": 0.35
+      },
+      {
+        "sound": "stream",
+        "volume": 0.2
+      }
+    ]
+  },
+  "widgets": {
+    "clock": true,
+    "pomodoro": true,
+    "tasks": true,
+    "style": "minimal"
+  },
+  "apps": {
+    "office": {
+      "theme": "white"
+    },
+    "browsers": {
+      "enabled": true
+    },
+    "vscode": {
+      "colorTheme": "Quiet Light"
+    }
+  }
+}

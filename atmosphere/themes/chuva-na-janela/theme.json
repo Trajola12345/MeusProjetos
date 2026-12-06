@@ -42,8 +42,8 @@
         "volume": 0.55
       },
       {
-        "sound": "wind",
-        "volume": 0.1
+        "sound": "city",
+        "volume": 0.25
       }
     ]
   },

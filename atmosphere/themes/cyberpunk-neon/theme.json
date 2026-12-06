@@ -42,8 +42,8 @@
         "volume": 0.4
       },
       {
-        "sound": "ship",
-        "volume": 0.18
+        "sound": "city",
+        "volume": 0.35
       }
     ]
   },

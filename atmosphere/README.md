@@ -4,9 +4,20 @@ Camada de ambientação para o Windows 11. Você escolhe um ambiente e o Atmosph
 parede, modo claro/escuro, cor de destaque e transparência. Ele guarda o estado original e pode
 desfazer tudo com um clique.
 
-**Versão atual: 0.3.1 (instalador, atualização automática, agenda, atalhos, editor de temas).** Arquitetura, limitações e próximas fases estão em
+**Versão atual: 0.4.0 (20 ambientes e sons novos).** Arquitetura, limitações e próximas fases estão em
 [docs/ARQUITETURA.md](docs/ARQUITETURA.md). O formato de tema está em
 [docs/FORMATO-DE-TEMA.md](docs/FORMATO-DE-TEMA.md).
+
+## Novidades da v0.4
+
+- **16 ambientes novos** (20 no total), cada um com papel de parede próprio, cores, sons e tema de Office/VS Code:
+  Biblioteca antiga, Café parisiense, Chuva na janela, Praia ao entardecer, Tempestade na cabana, Floresta japonesa,
+  Montanha nevada, Estação espacial, Cyberpunk neon, Lo-fi aconchegante, Templo zen, Fazenda ao amanhecer,
+  Fundo do mar, Trem noturno, Minimalista monocromático e **Rosa encantado**.
+- **4 sons novos**: Café movimentado, Trem nos trilhos, Cidade ao longe e Debaixo d'água.
+- **Chrome/Edge**: guia passo a passo com botões "Copiar endereço" e "Copiar pasta" (o Chrome não deixa programas
+  abrirem a página de extensões).
+- **Atualizador mais tolerante**: lê a versão pelo nome do instalador e usa o SHA-256 que o GitHub mostra no anexo.
 
 ## Novidades da v0.3
 
@@ -58,7 +69,7 @@ desfazer tudo com um clique.
 ## Opção A: instalar (recomendado)
 
 1. Feche a versão antiga, se estiver aberta (menu do ícone na bandeja → *Sair*).
-2. Execute `Atmosphere-Setup-0.3.1.exe`. Como o instalador não tem assinatura digital, o SmartScreen pode avisar
+2. Execute `Atmosphere-Setup-0.4.0.exe`. Como o instalador não tem assinatura digital, o SmartScreen pode avisar
    "O Windows protegeu o computador": clique em **Mais informações → Executar assim mesmo**.
 3. Avance, marque se quer atalho na área de trabalho e conclua. O app abre no final.
 
@@ -90,7 +101,7 @@ Visual Studio 2022 (carga ".NET desktop") ou VS Code com C# Dev Kit são opciona
 ```powershell
 cd Atmosphere
 dotnet build                       # compila tudo
-dotnet test                        # 66 testes automatizados
+dotnet test                        # 71 testes automatizados
 dotnet run --project src/Atmosphere.App
 ```
 
@@ -105,11 +116,13 @@ dotnet publish src/Atmosphere.App -c Release -r win-x64 --self-contained true `
 Gerar o instalador (precisa do [NSIS 3](https://nsis.sourceforge.io)):
 
 ```powershell
-makensis -DVERSION=0.3.1 -DSRCDIR=..\publish -DOUTFILE=Atmosphere-Setup-0.3.1.exe installer\atmosphere.nsi
+makensis -DVERSION=0.4.0 -DSRCDIR=..\publish -DOUTFILE=Atmosphere-Setup-0.4.0.exe installer\atmosphere.nsi
 ```
 
 Para a atualização automática encontrar uma versão nova, publique um release no GitHub com a tag
-`atmosphere-vX.Y.Z`, anexe `Atmosphere-Setup-X.Y.Z.exe` e escreva nas notas a linha `SHA256: <hash do instalador>`.
+`atmosphere-vX.Y.Z` e anexe `Atmosphere-Setup-X.Y.Z.exe` (o número da tag e o do instalador devem ser iguais).
+Versões até a 0.3.x também exigem a linha `SHA256: <hash do instalador>` nas notas do release; a partir da 0.4 o
+app usa o SHA-256 que o próprio GitHub calcula para o anexo.
 
 ## Roteiro de teste manual (Fase 1)
 
@@ -179,3 +192,10 @@ Se algo falhar, o motivo aparece no status e no Histórico. Erros técnicos fica
   (por isso *Nature Zen*, que é claro, não a usa).
 - Se você usava **apresentação de slides** ou **Windows Destaque**, a restauração volta à última imagem
   e avisa para reativar o recurso em Configurações.
+
+### Testes da v0.4
+
+30. **Ambientes novos.** Em *Ambientes*, aplique *Rosa encantado*, *Trem noturno* e *Café parisiense*: papel de parede,
+    cores e sons mudam juntos.
+31. **Sons novos.** Em *Sons*, ligue *Café movimentado*, *Trem nos trilhos*, *Cidade ao longe* e *Debaixo d'água*.
+32. **Chrome.** Em *Aplicativos → Instalar no Chrome*, siga o guia com os botões de copiar.

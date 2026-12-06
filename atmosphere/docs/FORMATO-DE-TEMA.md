@@ -43,7 +43,7 @@ Se o seu tema tiver o mesmo `id` de um tema incluído, o seu é usado no lugar d
   "audio": {
     "ambience": [
       { "sound": "rain", "volume": 0.5 },                  // som incluído: rain, rain-roof, storm, sea, stream,
-                                                           // wind, forest, fire, ship, brown-noise
+                                                           // wind, forest, fire, ship, brown-noise, cafe, train, city, bubbles
       { "file": "sons/cafe.mp3", "label": "Café", "volume": 0.3 }  // ou arquivo do tema (.mp3 .wav .wma .m4a)
     ]
   },

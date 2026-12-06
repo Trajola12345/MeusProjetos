@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "id": "lofi-aconchegante",
+  "name": "Lo-fi aconchegante",
+  "description": "Quarto à meia-luz, luminária, plantinha e a cidade roxa pela janela. Clima de estudar com calma.",
+  "version": "1.0.0",
+  "author": "Atmosphere",
+  "tags": [
+    "estudar",
+    "lo-fi",
+    "noite",
+    "roxo"
+  ],
+  "palette": {
+    "background": "#1E1830",
+    "surface": "#2A2240",
+    "primary": "#5A3A8A",
+    "accent": "#F2A679",
+    "text": "#F2EAF6",
+    "textMuted": "#B6A8C8",
+    "extra": [
+      "#C46A8A",
+      "#3A5A8A"
+    ]
+  },
+  "wallpaper": {
+    "file": "wallpaper.jpg",
+    "fit": "fill",
+    "backgroundColor": "#1E1830"
+  },
+  "windows": {
+    "mode": "dark",
+    "accentColor": "#B4609A",
+    "accentOnStartAndTaskbar": true,
+    "accentOnTitleBars": true,
+    "transparency": true
+  },
+  "audio": {
+    "ambience": [
+      {
+        "sound": "rain",
+        "volume": 0.3
+      },
+      {
+        "sound": "brown-noise",
+        "volume": 0.15
+      }
+    ]
+  },
+  "widgets": {
+    "clock": true,
+    "pomodoro": true,
+    "tasks": true,
+    "style": "cozy"
+  },
+  "apps": {
+    "office": {
+      "theme": "darkGray"
+    },
+    "browsers": {
+      "enabled": true
+    },
+    "vscode": {
+      "colorTheme": "Default Dark Modern"
+    }
+  }
+}

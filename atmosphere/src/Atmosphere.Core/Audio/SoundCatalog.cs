@@ -17,6 +17,10 @@ public static class SoundCatalog
         new("fire", "Lareira", "Casa", () => new FireSound(18)),
         new("ship", "Nave espacial", "Ficção", () => new ShipHumSound(19)),
         new("brown-noise", "Ruído marrom", "Foco", () => new BrownNoiseSound(20)),
+        new("cafe", "Café movimentado", "Lugares", () => new CafeSound(21)),
+        new("train", "Trem nos trilhos", "Lugares", () => new TrainSound(22)),
+        new("city", "Cidade ao longe", "Lugares", () => new CitySound(23)),
+        new("bubbles", "Debaixo d'água", "Água", () => new BubblesSound(24)),
     };
 
     public static SoundDefinition? Find(string id) =>

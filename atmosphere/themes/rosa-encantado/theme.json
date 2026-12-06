@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 1,
+  "id": "rosa-encantado",
+  "name": "Rosa encantado",
+  "description": "Céu cor-de-rosa com nuvens de algodão-doce, brilhinhos, coraçõezinhos e um campo de flores. Bem rosa!",
+  "version": "1.0.0",
+  "author": "Atmosphere",
+  "tags": [
+    "rosa",
+    "fofo",
+    "claro",
+    "alegre"
+  ],
+  "palette": {
+    "background": "#FFE4EF",
+    "surface": "#FFF3F8",
+    "primary": "#E8789F",
+    "accent": "#E0457F",
+    "text": "#4A1E33",
+    "textMuted": "#9A5A78",
+    "extra": [
+      "#FFB3D1",
+      "#C77DFF",
+      "#FFE066"
+    ]
+  },
+  "wallpaper": {
+    "file": "wallpaper.jpg",
+    "fit": "fill",
+    "backgroundColor": "#FFE4EF"
+  },
+  "windows": {
+    "mode": "light",
+    "accentColor": "#D63C7A",
+    "accentOnStartAndTaskbar": false,
+    "accentOnTitleBars": true,
+    "transparency": true
+  },
+  "audio": {
+    "ambience": [
+      {
+        "sound": "forest",
+        "volume": 0.35
+      },
+      {
+        "sound": "stream",
+        "volume": 0.2
+      }
+    ]
+  },
+  "widgets": {
+    "clock": true,
+    "pomodoro": true,
+    "tasks": true,
+    "style": "cute"
+  },
+  "apps": {
+    "office": {
+      "theme": "colorful"
+    },
+    "browsers": {
+      "enabled": true
+    },
+    "vscode": {
+      "colorTheme": "Light+"
+    }
+  }
+}

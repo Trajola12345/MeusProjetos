@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "id": "biblioteca-antiga",
+  "name": "Biblioteca antiga",
+  "description": "Estantes até o teto, escada de madeira, luz entrando pela janela e uma vela acesa sobre o livro aberto.",
+  "version": "1.0.0",
+  "author": "Atmosphere",
+  "tags": [
+    "estudar",
+    "ler",
+    "clássico",
+    "quente"
+  ],
+  "palette": {
+    "background": "#1A120B",
+    "surface": "#261A10",
+    "primary": "#5A3A22",
+    "accent": "#D9A44A",
+    "text": "#F2E6D0",
+    "textMuted": "#BFA888",
+    "extra": [
+      "#2F4A3A",
+      "#6B2D2A"
+    ]
+  },
+  "wallpaper": {
+    "file": "wallpaper.jpg",
+    "fit": "fill",
+    "backgroundColor": "#1A120B"
+  },
+  "windows": {
+    "mode": "dark",
+    "accentColor": "#A8843E",
+    "accentOnStartAndTaskbar": true,
+    "accentOnTitleBars": true,
+    "transparency": true
+  },
+  "audio": {
+    "ambience": [
+      {
+        "sound": "rain",
+        "volume": 0.25
+      },
+      {
+        "sound": "fire",
+        "volume": 0.3
+      }
+    ]
+  },
+  "widgets": {
+    "clock": true,
+    "pomodoro": true,
+    "tasks": true,
+    "style": "classic"
+  },
+  "apps": {
+    "office": {
+      "theme": "black"
+    },
+    "browsers": {
+      "enabled": true
+    },
+    "vscode": {
+      "colorTheme": "Kimbie Dark"
+    }
+  }
+}

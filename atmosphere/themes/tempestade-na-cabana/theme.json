@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "id": "tempestade-na-cabana",
+  "name": "Tempestade na cabana",
+  "description": "Raios no céu, vento curvando os pinheiros e a cabana quentinha com a lareira acesa.",
+  "version": "1.0.0",
+  "author": "Atmosphere",
+  "tags": [
+    "descansar",
+    "tempestade",
+    "chuva",
+    "noite"
+  ],
+  "palette": {
+    "background": "#0C0F14",
+    "surface": "#161B22",
+    "primary": "#2A3442",
+    "accent": "#FF9E45",
+    "text": "#E8ECF2",
+    "textMuted": "#9AA4B2",
+    "extra": [
+      "#9FB8FF",
+      "#3A4656"
+    ]
+  },
+  "wallpaper": {
+    "file": "wallpaper.jpg",
+    "fit": "fill",
+    "backgroundColor": "#0C0F14"
+  },
+  "windows": {
+    "mode": "dark",
+    "accentColor": "#C9742E",
+    "accentOnStartAndTaskbar": true,
+    "accentOnTitleBars": true,
+    "transparency": true
+  },
+  "audio": {
+    "ambience": [
+      {
+        "sound": "storm",
+        "volume": 0.6
+      },
+      {
+        "sound": "fire",
+        "volume": 0.25
+      }
+    ]
+  },
+  "widgets": {
+    "clock": true,
+    "pomodoro": true,
+    "tasks": true,
+    "style": "warm"
+  },
+  "apps": {
+    "office": {
+      "theme": "black"
+    },
+    "browsers": {
+      "enabled": true
+    },
+    "vscode": {
+      "colorTheme": "Default Dark Modern"
+    }
+  }
+}

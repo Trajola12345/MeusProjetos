@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "id": "minimalista-monocromatico",
+  "name": "Minimalista monocromático",
+  "description": "Branco, cinza e um círculo preto. Nada para distrair: só você e o trabalho.",
+  "version": "1.0.0",
+  "author": "Atmosphere",
+  "tags": [
+    "concentrar",
+    "minimalista",
+    "claro"
+  ],
+  "palette": {
+    "background": "#EEEEEC",
+    "surface": "#FFFFFF",
+    "primary": "#1E1E1E",
+    "accent": "#1E1E1E",
+    "text": "#151515",
+    "textMuted": "#6A6A6A",
+    "extra": [
+      "#C9C9C7",
+      "#9A9A9A"
+    ]
+  },
+  "wallpaper": {
+    "file": "wallpaper.jpg",
+    "fit": "fill",
+    "backgroundColor": "#EEEEEC"
+  },
+  "windows": {
+    "mode": "light",
+    "accentColor": "#3A3A3A",
+    "accentOnStartAndTaskbar": false,
+    "accentOnTitleBars": true,
+    "transparency": true
+  },
+  "audio": {
+    "ambience": [
+      {
+        "sound": "brown-noise",
+        "volume": 0.35
+      }
+    ]
+  },
+  "widgets": {
+    "clock": true,
+    "pomodoro": true,
+    "tasks": true,
+    "style": "minimal"
+  },
+  "apps": {
+    "office": {
+      "theme": "white"
+    },
+    "browsers": {
+      "enabled": true
+    },
+    "vscode": {
+      "colorTheme": "Default Light Modern"
+    }
+  }
+}

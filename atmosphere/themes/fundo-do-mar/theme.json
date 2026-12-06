@@ -37,12 +37,12 @@
   "audio": {
     "ambience": [
       {
-        "sound": "stream",
-        "volume": 0.35
+        "sound": "bubbles",
+        "volume": 0.55
       },
       {
-        "sound": "brown-noise",
-        "volume": 0.25
+        "sound": "stream",
+        "volume": 0.15
       }
     ]
   },

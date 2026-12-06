@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "id": "cafe-parisiense",
+  "name": "Café parisiense",
+  "description": "Mesa de mármore, café fumegando e croissant, com a rua de Paris pela vitrine. Movimento gostoso ao fundo.",
+  "version": "1.0.0",
+  "author": "Atmosphere",
+  "tags": [
+    "estudar",
+    "trabalhar",
+    "café",
+    "claro"
+  ],
+  "palette": {
+    "background": "#F6EADB",
+    "surface": "#FFF8EF",
+    "primary": "#2C3A2E",
+    "accent": "#B23A3A",
+    "text": "#2A1E16",
+    "textMuted": "#7A6656",
+    "extra": [
+      "#E8B98A",
+      "#6A7A8A"
+    ]
+  },
+  "wallpaper": {
+    "file": "wallpaper.jpg",
+    "fit": "fill",
+    "backgroundColor": "#F6EADB"
+  },
+  "windows": {
+    "mode": "light",
+    "accentColor": "#9A3030",
+    "accentOnStartAndTaskbar": false,
+    "accentOnTitleBars": true,
+    "transparency": true
+  },
+  "audio": {
+    "ambience": [
+      {
+        "sound": "cafe",
+        "volume": 0.55
+      },
+      {
+        "sound": "city",
+        "volume": 0.12
+      }
+    ]
+  },
+  "widgets": {
+    "clock": true,
+    "pomodoro": true,
+    "tasks": true,
+    "style": "warm"
+  },
+  "apps": {
+    "office": {
+      "theme": "white"
+    },
+    "browsers": {
+      "enabled": true
+    },
+    "vscode": {
+      "colorTheme": "Solarized Light"
+    }
+  }
+}

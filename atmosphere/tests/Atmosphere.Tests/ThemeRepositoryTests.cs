@@ -24,7 +24,7 @@ public class ThemeRepositoryTests : IDisposable
         Assert.Empty(result.Problems);
         var ids = result.Themes.Select(t => t.Id).ToList();
         Assert.Subset(ids.ToHashSet(), new[] { "cozy-cabana", "dark-academia", "nature-zen", "scifi-futurista" }.ToHashSet());
-        Assert.True(ids.Count >= 12, $"esperava ao menos 12 temas, achei {ids.Count}");
+        Assert.True(ids.Count >= 20, $"esperava ao menos 20 temas, achei {ids.Count}");
         Assert.Equal(ids.Count, ids.Distinct().Count());
         Assert.All(result.Themes, t => Assert.True(File.Exists(t.WallpaperPath)));
         Assert.All(result.Themes, t => Assert.NotEmpty(t.Manifest.Audio!.Ambience));

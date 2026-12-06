@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "id": "trem-noturno",
+  "name": "Trem noturno",
+  "description": "Um trem iluminado cruzando a ponte sob a lua, refletido no lago. O balanço dos trilhos ajuda a desligar.",
+  "version": "1.0.0",
+  "author": "Atmosphere",
+  "tags": [
+    "descansar",
+    "viagem",
+    "noite",
+    "azul"
+  ],
+  "palette": {
+    "background": "#0A0F1C",
+    "surface": "#131A2C",
+    "primary": "#24345A",
+    "accent": "#FFCF7A",
+    "text": "#E8ECF6",
+    "textMuted": "#98A2BA",
+    "extra": [
+      "#3A4A7A",
+      "#FFB84A"
+    ]
+  },
+  "wallpaper": {
+    "file": "wallpaper.jpg",
+    "fit": "fill",
+    "backgroundColor": "#0A0F1C"
+  },
+  "windows": {
+    "mode": "dark",
+    "accentColor": "#D9A24A",
+    "accentOnStartAndTaskbar": true,
+    "accentOnTitleBars": true,
+    "transparency": true
+  },
+  "audio": {
+    "ambience": [
+      {
+        "sound": "train",
+        "volume": 0.6
+      },
+      {
+        "sound": "rain",
+        "volume": 0.12
+      }
+    ]
+  },
+  "widgets": {
+    "clock": true,
+    "pomodoro": true,
+    "tasks": true,
+    "style": "cool"
+  },
+  "apps": {
+    "office": {
+      "theme": "black"
+    },
+    "browsers": {
+      "enabled": true
+    },
+    "vscode": {
+      "colorTheme": "Tomorrow Night Blue"
+    }
+  }
+}
