@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "id": "dark-academia",
+  "name": "Dark Academia — Biblioteca",
+  "description": "Estantes de madeira, livros antigos e luz quente de luminária. Elegante, sóbrio e acolhedor.",
+  "version": "1.0.0",
+  "author": "Atmosphere",
+  "tags": ["estudo", "leitura", "quente", "escuro"],
+  "palette": {
+    "background": "#17110C",
+    "surface": "#241A13",
+    "primary": "#5C3A24",
+    "accent": "#C9A45C",
+    "text": "#EFE6D6",
+    "textMuted": "#B3A389",
+    "extra": ["#2F4A3A", "#6B2D2A", "#8C6A3F"]
+  },
+  "wallpaper": { "file": "wallpaper.jpg", "fit": "fill", "backgroundColor": "#17110C" },
+  "windows": {
+    "mode": "dark",
+    "accentColor": "#9C7A3C",
+    "accentOnStartAndTaskbar": true,
+    "accentOnTitleBars": true,
+    "transparency": true
+  },
+
+  // Seções abaixo são lidas a partir da Fase 2/3. Já ficam no pacote para o tema ser completo.
+  "audio": {
+    "ambience": [
+      { "id": "rain-window", "label": "Chuva na janela", "file": "sounds/rain-window.ogg", "volume": 0.5 },
+      { "id": "fireplace", "label": "Lareira", "file": "sounds/fireplace.ogg", "volume": 0.35 }
+    ],
+    "music": { "label": "Piano e cordas", "folder": "music", "volume": 0.3 }
+  },
+  "widgets": { "clock": true, "pomodoro": true, "tasks": true, "style": "serif" },
+  "apps": { "office": { "theme": "black" }, "browsers": { "colorScheme": "dark", "themeColor": "#5C3A24" } }
+}

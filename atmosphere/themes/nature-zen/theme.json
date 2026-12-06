@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "nature-zen",
+  "name": "Nature — Zen",
+  "description": "Montanhas em camadas, neblina e um lago parado. Minimalista, claro e silencioso.",
+  "version": "1.0.0",
+  "author": "Atmosphere",
+  "tags": ["foco", "minimalista", "claro", "natureza"],
+  "palette": {
+    "background": "#E9EDE8",
+    "surface": "#F6F8F5",
+    "primary": "#62786F",
+    "accent": "#4B7062",
+    "text": "#1F2A25",
+    "textMuted": "#5E6B65",
+    "extra": ["#A7B6B0", "#30413A", "#C9D3D1"]
+  },
+  "wallpaper": { "file": "wallpaper.jpg", "fit": "fill", "backgroundColor": "#C9D3D1" },
+  "windows": {
+    "mode": "light",
+    "accentColor": "#4B7062",
+    "accentOnStartAndTaskbar": false,
+    "accentOnTitleBars": false,
+    "transparency": true
+  },
+  "audio": {
+    "ambience": [
+      { "id": "wind", "label": "Vento", "file": "sounds/wind.ogg", "volume": 0.35 },
+      { "id": "water", "label": "Água corrente", "file": "sounds/water.ogg", "volume": 0.4 }
+    ]
+  },
+  "widgets": { "clock": true, "pomodoro": true, "tasks": false, "style": "minimal" },
+  "apps": { "office": { "theme": "white" }, "browsers": { "colorScheme": "light", "themeColor": "#62786F" } }
+}

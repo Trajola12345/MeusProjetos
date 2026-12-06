@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <!-- Apenas para o ícone da bandeja (NotifyIcon). -->
+    <UseWindowsForms>true</UseWindowsForms>
+    <AssemblyName>Atmosphere</AssemblyName>
+    <RootNamespace>Atmosphere.App</RootNamespace>
+    <ApplicationIcon>Assets\atmosphere.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Evita conflitos de nomes entre WPF e WinForms (Application, MessageBox, Color...). -->
+    <Using Remove="System.Windows.Forms" />
+    <Using Remove="System.Drawing" />
+    <Using Include="System.IO" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\atmosphere.ico" />
+    <Resource Include="Assets\logo.png" />
+    <!-- Temas embutidos: copiados para a pasta Themes ao lado do executável. -->
+    <None Include="..\..\themes\**\*" LinkBase="Themes" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Atmosphere.Core\Atmosphere.Core.csproj" />
+    <ProjectReference Include="..\Atmosphere.Data\Atmosphere.Data.csproj" />
+    <ProjectReference Include="..\Atmosphere.Windows\Atmosphere.Windows.csproj" />
+  </ItemGroup>
+</Project>
