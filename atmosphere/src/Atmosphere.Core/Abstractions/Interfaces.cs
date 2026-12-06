@@ -34,4 +34,28 @@ public interface IStateStore
 
     void LogChange(ChangeRecord record);
     IReadOnlyList<ChangeRecord> GetRecentChanges(int limit);
+
+    void LogFocusSession(FocusSession session);
+    IReadOnlyList<FocusSession> GetFocusSessions(DateTimeOffset since);
+}
+
+public sealed record IntegrationDetection(bool Installed, string Detail);
+
+/// <summary>
+/// Integração com um aplicativo (Office, navegadores, VS Code...).
+/// Regras: só usar mecanismos que o próprio aplicativo oferece; sempre capturar antes de alterar; restaurar exatamente.
+/// </summary>
+public interface IAppIntegration
+{
+    string Id { get; }
+    string Name { get; }
+    /// <summary>O que a integração altera, em uma frase.</summary>
+    string Description { get; }
+    IntegrationDetection Detect();
+    /// <summary>O tema tem configurações para este aplicativo?</summary>
+    bool AppliesTo(ThemePackage theme);
+    /// <summary>Estado atual serializado (JSON), para restaurar depois.</summary>
+    string Capture();
+    (ComponentStatus Status, string Message) Apply(ThemePackage theme);
+    void Restore(string snapshot);
 }

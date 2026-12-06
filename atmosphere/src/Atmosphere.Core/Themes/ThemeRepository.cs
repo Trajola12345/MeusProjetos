@@ -134,6 +134,36 @@ public sealed class ThemeRepository
             if (m.Windows.AccentColor != null && !Rgb.TryParse(m.Windows.AccentColor, out _))
                 errors.Add($"windows.accentColor inválida: '{m.Windows.AccentColor}'.");
         }
+        if (m.Audio != null)
+        {
+            foreach (var a in m.Audio.Ambience)
+            {
+                var hasSound = !string.IsNullOrWhiteSpace(a.Sound);
+                var hasFile = !string.IsNullOrWhiteSpace(a.File);
+                if (hasSound == hasFile)
+                    errors.Add("audio.ambience: cada item precisa de \"sound\" ou \"file\" (só um).");
+                else if (hasSound && Audio.SoundCatalog.Find(a.Sound!) == null)
+                    errors.Add($"audio.ambience: som desconhecido '{a.Sound}'. Disponíveis: {string.Join(", ", Audio.SoundCatalog.BuiltIn.Select(x => x.Id))}.");
+                else if (hasFile && !IsInside(directory, a.File!))
+                    errors.Add($"audio.ambience: arquivo '{a.File}' precisa estar dentro da pasta do tema.");
+                else if (hasFile && !File.Exists(Path.Combine(directory, a.File!)))
+                    errors.Add($"audio.ambience: arquivo não encontrado: {a.File}");
+                if (a.Volume < 0 || a.Volume > 1)
+                    errors.Add("audio.ambience: volume deve ficar entre 0 e 1.");
+            }
+        }
+
+        if (m.Apps?.Office is { } office && !OfficeThemes.Contains(office.Theme))
+            errors.Add($"apps.office.theme inválido: '{office.Theme}' (use {string.Join(", ", OfficeThemes)}).");
+
         return errors;
+    }
+
+    public static readonly string[] OfficeThemes = { "colorful", "darkGray", "black", "white", "system" };
+
+    private static bool IsInside(string directory, string relative)
+    {
+        var root = Path.GetFullPath(directory).TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar;
+        return Path.GetFullPath(Path.Combine(directory, relative)).StartsWith(root, StringComparison.OrdinalIgnoreCase);
     }
 }

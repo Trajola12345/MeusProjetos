@@ -18,14 +18,21 @@ public sealed class ThemeApplier
     private readonly IAppearanceService _appearance;
     private readonly IStateStore _store;
     private readonly string _backupDirectory;
+    private readonly IReadOnlyList<IAppIntegration> _integrations;
+    private readonly Func<string, bool> _integrationEnabled;
 
-    public ThemeApplier(IWallpaperService wallpaper, IAppearanceService appearance, IStateStore store, string backupDirectory)
+    public ThemeApplier(IWallpaperService wallpaper, IAppearanceService appearance, IStateStore store, string backupDirectory,
+        IEnumerable<IAppIntegration>? integrations = null, Func<string, bool>? integrationEnabled = null)
     {
         _wallpaper = wallpaper;
         _appearance = appearance;
         _store = store;
         _backupDirectory = backupDirectory;
+        _integrations = integrations?.ToList() ?? new List<IAppIntegration>();
+        _integrationEnabled = integrationEnabled ?? (_ => true);
     }
+
+    public IReadOnlyList<IAppIntegration> Integrations => _integrations;
 
     public bool HasBaseline => _store.GetBaseline() != null;
     public string? ActiveThemeId => _store.GetSetting(ActiveThemeKey);
@@ -89,6 +96,24 @@ public sealed class ThemeApplier
             return (ComponentStatus.Applied, accent.ToHex());
         }));
 
+        foreach (var integration in _integrations)
+        {
+            if (!_integrationEnabled(integration.Id) || !integration.AppliesTo(theme)) continue;
+            results.Add(Run(theme.Id, integration.Name, () =>
+            {
+                var detection = integration.Detect();
+                if (!detection.Installed) return (ComponentStatus.Skipped, "Não instalado.");
+                // Backup do aplicativo na primeira vez que ele é alterado (pode ser depois do backup do Windows).
+                var baseline = _store.GetBaseline()!;
+                if (!baseline.Integrations.ContainsKey(integration.Id))
+                {
+                    baseline.Integrations[integration.Id] = integration.Capture();
+                    _store.SaveBaseline(baseline);
+                }
+                return integration.Apply(theme);
+            }));
+        }
+
         if (results.Any(r => r.Status == ComponentStatus.Applied))
             _store.SetSetting(ActiveThemeKey, theme.Id);
 
@@ -118,6 +143,17 @@ public sealed class ThemeApplier
                 return (ComponentStatus.Restored, "Modo, cor de destaque e transparência originais restaurados.");
             }, "restore"),
         };
+
+        foreach (var (id, snapshot) in baseline.Integrations)
+        {
+            var integration = _integrations.FirstOrDefault(i => i.Id == id);
+            if (integration == null) continue;
+            results.Add(Run(null, integration.Name, () =>
+            {
+                integration.Restore(snapshot);
+                return (ComponentStatus.Restored, "Configuração original restaurada.");
+            }, "restore"));
+        }
 
         // O backup só é descartado se tudo voltou ao normal; caso contrário fica disponível para nova tentativa.
         if (!results.Any(r => r.Status == ComponentStatus.Failed))

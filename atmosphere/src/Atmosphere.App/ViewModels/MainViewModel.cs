@@ -30,7 +30,8 @@ public sealed class MainViewModel : ObservableObject
     private string _time = "", _date = "";
     private string _baselineInfo = "";
 
-    public MainViewModel(AppPaths paths, ThemeRepository repository, ThemeApplier applier, AppSettings settings, StartupService startup)
+    public MainViewModel(AppPaths paths, ThemeRepository repository, ThemeApplier applier, AppSettings settings, StartupService startup,
+        Func<MainViewModel, MixerViewModel> mixer, Func<MainViewModel, FocusViewModel> focus, Func<MainViewModel, IntegrationsViewModel> integrations)
     {
         _paths = paths;
         _repository = repository;
@@ -42,9 +43,10 @@ public sealed class MainViewModel : ObservableObject
         ApplySelectedCommand = new RelayCommand(async () => await ApplyAsync(Selected), () => Selected != null && !IsBusy);
         RestoreCommand = new RelayCommand(async () => await RestoreAsync(), () => HasBaseline && !IsBusy);
         ReloadThemesCommand = new RelayCommand(() => { LoadThemes(); ShowMessage($"{Themes.Count} ambientes carregados."); });
-        OpenUserThemesCommand = new RelayCommand(() => OpenFolder(_paths.UserThemesDirectory));
-        OpenBuiltInThemesCommand = new RelayCommand(() => OpenFolder(_paths.BuiltInThemesDirectory));
-        OpenDataCommand = new RelayCommand(() => OpenFolder(_paths.DataDirectory));
+        OpenUserThemesCommand = new RelayCommand(() => Shell.OpenFolder(_paths.UserThemesDirectory));
+        OpenBuiltInThemesCommand = new RelayCommand(() => Shell.OpenFolder(_paths.BuiltInThemesDirectory));
+        OpenDataCommand = new RelayCommand(() => Shell.OpenFolder(_paths.DataDirectory));
+        ToggleWidgetCommand = new RelayCommand(() => ShowWidget = !ShowWidget);
         NavigateCommand = new RelayCommand(p => Page = p as string ?? "themes");
 
         _clock = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
@@ -55,9 +57,39 @@ public sealed class MainViewModel : ObservableObject
         _messageTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(7) };
         _messageTimer.Tick += (_, _) => { _messageTimer.Stop(); Message = null; };
 
+        Mixer = mixer(this);
+        Focus = focus(this);
+        Integrations = integrations(this);
+
         LoadThemes();
         RefreshStatus();
         RefreshHistory();
+    }
+
+    public MixerViewModel Mixer { get; }
+    public FocusViewModel Focus { get; }
+    public IntegrationsViewModel Integrations { get; }
+
+    public ICommand ToggleWidgetCommand { get; }
+    public event EventHandler? WidgetToggled;
+
+    public bool ShowWidget
+    {
+        get => _settings.GetBool("widget.visible", false);
+        set { _settings.SetBool("widget.visible", value); OnPropertyChanged(); WidgetToggled?.Invoke(this, EventArgs.Empty); }
+    }
+
+    public bool WidgetTopmost
+    {
+        get => _settings.GetBool("widget.topmost", true);
+        set { _settings.SetBool("widget.topmost", value); OnPropertyChanged(); WidgetToggled?.Invoke(this, EventArgs.Empty); }
+    }
+
+    /// <summary>Aplica um tema pelo id, sem perguntar (usado pelo Pomodoro e pelos atalhos).</summary>
+    public Task ApplyByIdAsync(string id)
+    {
+        var t = Themes.FirstOrDefault(x => x.Id == id);
+        return t == null ? Task.CompletedTask : ApplyAsync(t, confirm: false);
     }
 
     /// <summary>Pergunta sim/não ao usuário. Definido pela janela.</summary>
@@ -70,6 +102,14 @@ public sealed class MainViewModel : ObservableObject
     public ObservableCollection<StatusItemViewModel> Status { get; } = new();
     public ObservableCollection<ChangeItemViewModel> History { get; } = new();
     public ObservableCollection<string> ThemeProblems { get; } = new();
+    /// <summary>O que está guardado no backup do PC (mostrado em Configurações).</summary>
+    public ObservableCollection<string> BackupItems { get; } = new();
+
+    private System.Windows.Media.ImageSource? _originalWallpaper;
+    private System.Windows.Media.Brush? _originalAccent;
+    public System.Windows.Media.ImageSource? OriginalWallpaper { get => _originalWallpaper; private set => Set(ref _originalWallpaper, value); }
+    public System.Windows.Media.Brush? OriginalAccent { get => _originalAccent; private set => Set(ref _originalAccent, value); }
+    public ICommand OpenBackupCommand => new RelayCommand(() => Shell.OpenFolder(_paths.BackupDirectory));
 
     public ICommand SelectThemeCommand { get; }
     public ICommand ApplySelectedCommand { get; }
@@ -128,7 +168,7 @@ public sealed class MainViewModel : ObservableObject
         }
     }
 
-    public string Version => "Fase 1 · v" + (typeof(MainViewModel).Assembly.GetName().Version?.ToString(3) ?? "0.1.0");
+    public string Version => "Atmosphere v" + (typeof(MainViewModel).Assembly.GetName().Version?.ToString(3) ?? "0.1.0");
 
     public void LoadThemes()
     {
@@ -149,14 +189,15 @@ public sealed class MainViewModel : ObservableObject
         MarkActive();
         _selected = null;
         Selected = Themes.FirstOrDefault(t => t.Id == previous) ?? ActiveTheme ?? Themes.FirstOrDefault();
+        Focus?.SetThemes(Themes);
         ThemesChanged?.Invoke(this, EventArgs.Empty);
     }
 
-    public async Task ApplyAsync(ThemeCardViewModel? theme)
+    public async Task ApplyAsync(ThemeCardViewModel? theme, bool confirm = true)
     {
         if (theme == null || IsBusy) return;
 
-        if (ConfirmBeforeApply)
+        if (confirm && ConfirmBeforeApply)
         {
             var backupNote = HasBaseline
                 ? "Seu Windows original já tem backup; você pode restaurá-lo a qualquer momento."
@@ -172,6 +213,8 @@ public sealed class MainViewModel : ObservableObject
             var result = await StaThread.Run(() => _applier.Apply(theme.Package));
             SaveLastResult(result);
             AfterOperation();
+            Mixer.ApplyTheme(theme.Package);
+            foreach (var i in Integrations.Items) i.Refresh();
             var failed = result.Components.Where(c => c.Status == ComponentStatus.Failed).ToList();
             ShowMessage(failed.Count == 0
                 ? $"{theme.Name} aplicado."
@@ -190,7 +233,7 @@ public sealed class MainViewModel : ObservableObject
     {
         if (IsBusy || !HasBaseline) return;
         if (!Confirm("Restaurar o Windows original?",
-                "O papel de parede, o modo claro/escuro, a cor de destaque e a transparência voltam a ser exatamente como eram antes do primeiro tema aplicado pelo Atmosphere."))
+                "O papel de parede (a partir da cópia da imagem original), o modo claro/escuro, a cor de destaque, a transparência e os aplicativos (Office, VS Code, navegadores) voltam a ser exatamente como eram antes do primeiro ambiente aplicado pelo Atmosphere."))
             return;
 
         IsBusy = true;
@@ -241,6 +284,7 @@ public sealed class MainViewModel : ObservableObject
     {
         Status.Clear();
         var baseline = _applier.CurrentBaseline();
+        RefreshBackupSummary(baseline);
         if (baseline == null)
         {
             BaselineInfo = "Nenhuma alteração feita. O Windows está como você deixou.";
@@ -265,6 +309,54 @@ public sealed class MainViewModel : ObservableObject
             };
             Status.Add(new StatusItemViewModel(c.Component, state, c.Message, glyph, c.Status == ComponentStatus.Failed));
         }
+    }
+
+    private void RefreshBackupSummary(SystemSnapshot? b)
+    {
+        BackupItems.Clear();
+        OriginalWallpaper = null;
+        OriginalAccent = null;
+        if (b == null)
+        {
+            BackupItems.Add("Ainda não há backup: ele é criado automaticamente antes da primeira mudança no seu PC.");
+            return;
+        }
+        if (b.Wallpaper is { } w)
+        {
+            var files = w.Monitors.Where(m => m.BackupPath != null && File.Exists(m.BackupPath)).ToList();
+            BackupItems.Add(files.Count > 0
+                ? $"Papel de parede: cópia da imagem original de {w.Monitors.Count} monitor(es) ({string.Join(", ", w.Monitors.Select(m => Path.GetFileName(m.OriginalPath)).Where(n => n.Length > 0).Distinct())})"
+                : "Papel de parede: cor sólida (sem imagem)");
+            if (w.SlideshowWasActive) BackupItems.Add("Você usava apresentação de slides ou Windows Destaque: reative em Configurações após restaurar.");
+            var first = files.FirstOrDefault()?.BackupPath;
+            if (first != null)
+            {
+                try
+                {
+                    var bmp = new System.Windows.Media.Imaging.BitmapImage();
+                    bmp.BeginInit(); bmp.UriSource = new Uri(first); bmp.DecodePixelWidth = 360;
+                    bmp.CacheOption = System.Windows.Media.Imaging.BitmapCacheOption.OnLoad; bmp.EndInit(); bmp.Freeze();
+                    OriginalWallpaper = bmp;
+                }
+                catch { }
+            }
+        }
+        if (b.Appearance is { } a)
+        {
+            string? V(string name) => a.Values.FirstOrDefault(v => v.Name == name && v.Exists)?.Data;
+            var light = V("AppsUseLightTheme");
+            BackupItems.Add($"Modo dos aplicativos: {(light == "0" ? "escuro" : "claro")} · sistema: {(V("SystemUsesLightTheme") == "0" ? "escuro" : "claro")}");
+            if (int.TryParse(V("AccentColor"), out var abgr))
+            {
+                var c = Atmosphere.Core.Color.Rgb.FromAbgr(unchecked((uint)abgr));
+                var brush = new System.Windows.Media.SolidColorBrush(UiPalette.ToColor(c)); brush.Freeze();
+                OriginalAccent = brush;
+                BackupItems.Add($"Cor de destaque: {c.ToHex()} · transparência {(V("EnableTransparency") == "0" ? "desligada" : "ligada")}");
+            }
+            else BackupItems.Add("Cor de destaque: automática do Windows");
+        }
+        foreach (var id in b.Integrations.Keys)
+            BackupItems.Add("Aplicativo: " + (_applier.Integrations.FirstOrDefault(i => i.Id == id)?.Name ?? id));
     }
 
     public void RefreshHistory()
@@ -292,13 +384,4 @@ public sealed class MainViewModel : ObservableObject
         Date = d.Length > 0 ? char.ToUpper(d[0]) + d[1..] : d;
     }
 
-    private void OpenFolder(string path)
-    {
-        try
-        {
-            Directory.CreateDirectory(path);
-            Process.Start(new ProcessStartInfo("explorer.exe", $"\"{path}\"") { UseShellExecute = true });
-        }
-        catch (Exception ex) { ShowMessage("Não foi possível abrir a pasta: " + ex.Message, true); }
-    }
 }

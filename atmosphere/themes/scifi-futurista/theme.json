@@ -5,7 +5,12 @@
   "description": "Espaço profundo, horizonte de planeta e grade luminosa. Moderno, escuro e tecnológico.",
   "version": "1.0.0",
   "author": "Atmosphere",
-  "tags": ["programar", "escuro", "neon", "espaço"],
+  "tags": [
+    "programar",
+    "escuro",
+    "neon",
+    "espaço"
+  ],
   "palette": {
     "background": "#05060E",
     "surface": "#0E1124",
@@ -13,9 +18,17 @@
     "accent": "#5FB4FF",
     "text": "#E3E8FF",
     "textMuted": "#8D96C4",
-    "extra": ["#6A3CFF", "#3D8BFF", "#1D3C8F"]
+    "extra": [
+      "#6A3CFF",
+      "#3D8BFF",
+      "#1D3C8F"
+    ]
   },
-  "wallpaper": { "file": "wallpaper.jpg", "fit": "fill", "backgroundColor": "#05060E" },
+  "wallpaper": {
+    "file": "wallpaper.jpg",
+    "fit": "fill",
+    "backgroundColor": "#05060E"
+  },
   "windows": {
     "mode": "dark",
     "accentColor": "#3D7BFF",
@@ -25,10 +38,31 @@
   },
   "audio": {
     "ambience": [
-      { "id": "ship-hum", "label": "Zumbido da nave", "file": "sounds/ship-hum.ogg", "volume": 0.25 },
-      { "id": "data", "label": "Bipes discretos", "file": "sounds/data.ogg", "volume": 0.15 }
+      {
+        "sound": "ship",
+        "volume": 0.45
+      },
+      {
+        "sound": "brown-noise",
+        "volume": 0.15
+      }
     ]
   },
-  "widgets": { "clock": true, "pomodoro": true, "tasks": true, "style": "mono" },
-  "apps": { "office": { "theme": "black" }, "browsers": { "colorScheme": "dark", "themeColor": "#0E1124" }, "vscode": { "colorTheme": "Default Dark Modern" } }
+  "widgets": {
+    "clock": true,
+    "pomodoro": true,
+    "tasks": true,
+    "style": "mono"
+  },
+  "apps": {
+    "office": {
+      "theme": "black"
+    },
+    "browsers": {
+      "enabled": true
+    },
+    "vscode": {
+      "colorTheme": "Abyss"
+    }
+  }
 }

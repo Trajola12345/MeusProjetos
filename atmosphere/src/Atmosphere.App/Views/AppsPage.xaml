@@ -1,0 +1,60 @@
+<UserControl x:Class="Atmosphere.App.Views.AppsPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:Atmosphere.App.ViewModels">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="36,0,36,36">
+            <DockPanel Margin="0,0,0,6">
+                <Button DockPanel.Dock="Right" Style="{StaticResource GhostButton}" Content="Detectar de novo" Command="{Binding Integrations.RefreshCommand}" />
+                <TextBlock Text="Aplicativos" Style="{StaticResource SectionTitle}" VerticalAlignment="Center" />
+            </DockPanel>
+            <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource MutedBrush}" Margin="0,0,0,18"
+                       Text="Ao aplicar um ambiente, estes aplicativos acompanham o tema. Antes da primeira mudança o Atmosphere guarda a configuração original de cada um, e 'Restaurar Windows original' devolve tudo." />
+
+            <ItemsControl ItemsSource="{Binding Integrations.Items}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate DataType="{x:Type vm:IntegrationItemViewModel}">
+                        <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+                            <StackPanel>
+                                <DockPanel>
+                                    <CheckBox DockPanel.Dock="Right" Style="{StaticResource Toggle}" IsChecked="{Binding Enabled}" VerticalAlignment="Top" />
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="15" />
+                                        <TextBlock Text="{Binding Description}" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,4,0,0" />
+                                        <TextBlock x:Name="Detail" Text="{Binding Detail}" FontSize="12" Margin="0,8,0,0" Foreground="{DynamicResource AccentBrush}" />
+                                    </StackPanel>
+                                </DockPanel>
+                                <StackPanel Visibility="{Binding IsBrowser, Converter={StaticResource BoolToVis}}" Margin="0,14,0,0">
+                                    <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource MutedBrush}" FontSize="12" Margin="0,0,0,10"
+                                               Text="Instalação única: o navegador não deixa nenhum programa instalar temas sozinho. Clique no botão, ligue o 'Modo do desenvolvedor', escolha 'Carregar sem compactação' e cole a pasta (copiada automaticamente). Depois disso, cada troca de ambiente atualiza o tema; basta reiniciar o navegador." />
+                                    <WrapPanel>
+                                        <Button Style="{StaticResource GhostButton}" Content="Instalar no Chrome" Margin="0,0,8,0"
+                                                Command="{Binding DataContext.Integrations.InstallChromeCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" />
+                                        <Button Style="{StaticResource GhostButton}" Content="Instalar no Edge" Margin="0,0,8,0"
+                                                Command="{Binding DataContext.Integrations.InstallEdgeCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" />
+                                        <Button Style="{StaticResource GhostButton}" Content="Abrir pasta do tema"
+                                                Command="{Binding DataContext.Integrations.OpenBrowserFolderCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" />
+                                    </WrapPanel>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+                        <DataTemplate.Triggers>
+                            <DataTrigger Binding="{Binding Installed}" Value="False">
+                                <Setter TargetName="Detail" Property="Foreground" Value="{DynamicResource MutedBrush}" />
+                            </DataTrigger>
+                        </DataTemplate.Triggers>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <TextBlock Text="E os outros aplicativos?" Style="{StaticResource SectionTitle}" FontSize="17" Margin="0,16,0,12" />
+            <Border Style="{StaticResource Card}">
+                <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource MutedBrush}" LineHeight="22">
+                    • Explorador de Arquivos, Bloco de Notas, Configurações, Teams e a maioria dos apps modernos seguem o modo claro/escuro e a cor de destaque do Windows, que o Atmosphere já aplica.<LineBreak />
+                    • Discord e Spotify não oferecem nenhum mecanismo oficial de tema; modificá-los exige clientes alterados que violam os termos de uso, por isso ficam de fora.<LineBreak />
+                    • Novos aplicativos podem ser adicionados como integrações (veja docs/ARQUITETURA.md).
+                </TextBlock>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

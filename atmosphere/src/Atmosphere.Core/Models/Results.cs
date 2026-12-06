@@ -37,3 +37,13 @@ public static class Components
     public const string Mode = "Modo claro/escuro";
     public const string Accent = "Cor de destaque";
 }
+
+/// <summary>Um bloco de foco do Pomodoro (completo ou interrompido).</summary>
+public sealed class FocusSession
+{
+    public long Id { get; set; }
+    public DateTimeOffset StartedAt { get; set; }
+    public int Seconds { get; set; }
+    public bool Completed { get; set; }
+    public string? ThemeId { get; set; }
+}

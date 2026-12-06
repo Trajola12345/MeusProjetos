@@ -26,8 +26,10 @@ public class ThemeRepositoryTests : IDisposable
             new[] { "cozy-cabana", "dark-academia", "nature-zen", "scifi-futurista" },
             result.Themes.Select(t => t.Id).OrderBy(x => x));
         Assert.All(result.Themes, t => Assert.True(File.Exists(t.WallpaperPath)));
-        // Seções das próximas fases são preservadas, não descartadas.
-        Assert.All(result.Themes, t => Assert.True(t.Manifest.Extensions!.ContainsKey("audio")));
+        Assert.All(result.Themes, t => Assert.NotEmpty(t.Manifest.Audio!.Ambience));
+        Assert.All(result.Themes, t => Assert.NotNull(t.Manifest.Apps!.Office));
+        // Seções ainda não usadas são preservadas, não descartadas.
+        Assert.All(result.Themes, t => Assert.True(t.Manifest.Extensions!.ContainsKey("widgets")));
     }
 
     private string WriteTheme(string folder, string json, bool withImage = true)
@@ -67,6 +69,16 @@ public class ThemeRepositoryTests : IDisposable
         var result = new ThemeRepository().LoadAll(new[] { new ThemeSource(_tmp, false) });
         Assert.Single(result.Themes);
         Assert.Single(result.Problems);
+    }
+
+    [Fact]
+    public void Unknown_sound_and_office_theme_are_rejected()
+    {
+        WriteTheme("som", """{ "id": "som", "name": "Som", "audio": { "ambience": [ { "sound": "baleia" } ] }, "apps": { "office": { "theme": "roxo" } } }""");
+        var result = new ThemeRepository().LoadAll(new[] { new ThemeSource(_tmp, false) });
+        Assert.Empty(result.Themes);
+        Assert.Contains(result.Problems, p => p.Contains("baleia"));
+        Assert.Contains(result.Problems, p => p.Contains("apps.office.theme"));
     }
 
     [Fact]

@@ -6,6 +6,8 @@ public sealed class SystemSnapshot
     public DateTimeOffset CapturedAt { get; set; } = DateTimeOffset.Now;
     public WallpaperSnapshot? Wallpaper { get; set; }
     public AppearanceSnapshot? Appearance { get; set; }
+    /// <summary>Backup de cada integração com aplicativo (id → JSON próprio da integração).</summary>
+    public Dictionary<string, string> Integrations { get; set; } = new();
 }
 
 public sealed class WallpaperSnapshot

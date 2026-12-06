@@ -3,6 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="clr-namespace:Atmosphere.App.ViewModels"
         xmlns:conv="clr-namespace:Atmosphere.App.Converters"
+        xmlns:views="clr-namespace:Atmosphere.App.Views"
         Title="Atmosphere" Width="1240" Height="800" MinWidth="1020" MinHeight="660"
         WindowStartupLocation="CenterScreen" WindowStyle="None" ResizeMode="CanResize"
         Background="{DynamicResource BgBrush}" Foreground="{DynamicResource TextBrush}"
@@ -55,6 +56,27 @@
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="&#xE771;" FontFamily="{StaticResource IconFont}" Margin="0,0,12,0" VerticalAlignment="Center" />
                             <TextBlock Text="Ambientes" />
+                        </StackPanel>
+                    </RadioButton>
+                    <RadioButton Style="{StaticResource NavButton}" GroupName="nav"
+                                 IsChecked="{Binding Page, Converter={StaticResource PageBool}, ConverterParameter=sounds}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE8D6;" FontFamily="{StaticResource IconFont}" Margin="0,0,12,0" VerticalAlignment="Center" />
+                            <TextBlock Text="Sons" />
+                        </StackPanel>
+                    </RadioButton>
+                    <RadioButton Style="{StaticResource NavButton}" GroupName="nav"
+                                 IsChecked="{Binding Page, Converter={StaticResource PageBool}, ConverterParameter=focus}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE916;" FontFamily="{StaticResource IconFont}" Margin="0,0,12,0" VerticalAlignment="Center" />
+                            <TextBlock Text="Foco" />
+                        </StackPanel>
+                    </RadioButton>
+                    <RadioButton Style="{StaticResource NavButton}" GroupName="nav"
+                                 IsChecked="{Binding Page, Converter={StaticResource PageBool}, ConverterParameter=apps}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE71D;" FontFamily="{StaticResource IconFont}" Margin="0,0,12,0" VerticalAlignment="Center" />
+                            <TextBlock Text="Aplicativos" />
                         </StackPanel>
                     </RadioButton>
                     <RadioButton Style="{StaticResource NavButton}" GroupName="nav"
@@ -151,6 +173,66 @@
                             </Grid>
                         </Grid>
                     </Border>
+
+                    <!-- Sons e foco rápidos -->
+                    <Grid Margin="0,16,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="16" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Border Style="{StaticResource Card}" Padding="18,14">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Button Style="{StaticResource IconButton}" Command="{Binding Mixer.TogglePlayCommand}" ToolTip="{Binding Mixer.PlayLabel}">
+                                    <TextBlock>
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Text" Value="&#xE768;" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding Mixer.IsPlaying}" Value="True"><Setter Property="Text" Value="&#xE769;" /></DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                </Button>
+                                <StackPanel Grid.Column="1" Margin="14,0,0,0" VerticalAlignment="Center">
+                                    <TextBlock Text="Sons ambientes" FontWeight="SemiBold" />
+                                    <TextBlock Text="{Binding Mixer.ActiveSummary}" Foreground="{DynamicResource MutedBrush}" FontSize="12" TextTrimming="CharacterEllipsis" />
+                                    <Slider Value="{Binding Mixer.MasterVolume}" Margin="0,6,0,0" ToolTip="Volume geral" />
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                        <Border Grid.Column="2" Style="{StaticResource Card}" Padding="18,14">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <Button Style="{StaticResource IconButton}" Command="{Binding Focus.StartPauseCommand}" ToolTip="{Binding Focus.StartPauseLabel}">
+                                    <TextBlock>
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Text" Value="&#xE768;" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding Focus.IsRunning}" Value="True"><Setter Property="Text" Value="&#xE769;" /></DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                </Button>
+                                <StackPanel Grid.Column="1" Margin="14,0,0,0" VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding Focus.PhaseLabel}" FontWeight="SemiBold" />
+                                    <TextBlock Text="{Binding Focus.TodayLabel, StringFormat='Hoje: {0} de foco'}" Foreground="{DynamicResource MutedBrush}" FontSize="12" />
+                                </StackPanel>
+                                <TextBlock Grid.Column="2" Text="{Binding Focus.Remaining}" FontFamily="{StaticResource DisplayFont}" FontSize="30" FontWeight="Light" VerticalAlignment="Center" />
+                            </Grid>
+                        </Border>
+                    </Grid>
 
                     <!-- Biblioteca de ambientes -->
                     <DockPanel Margin="0,30,0,14">
@@ -250,6 +332,10 @@
                 </StackPanel>
             </ScrollViewer>
 
+            <views:SoundsPage Grid.Row="1" Visibility="{Binding Page, Converter={StaticResource PageVis}, ConverterParameter=sounds}" />
+            <views:FocusPage Grid.Row="1" Visibility="{Binding Page, Converter={StaticResource PageVis}, ConverterParameter=focus}" />
+            <views:AppsPage Grid.Row="1" Visibility="{Binding Page, Converter={StaticResource PageVis}, ConverterParameter=apps}" />
+
             <!-- Página: Histórico -->
             <Grid Grid.Row="1" Margin="36,0,36,36" Visibility="{Binding Page, Converter={StaticResource PageVis}, ConverterParameter=history}">
                 <Grid.RowDefinitions>
@@ -319,7 +405,48 @@
                                     <TextBlock Text="Para sair de vez, use o menu do ícone na bandeja." Foreground="{DynamicResource MutedBrush}" FontSize="12" />
                                 </StackPanel>
                             </CheckBox>
+                            <Separator Margin="0,14" Background="{DynamicResource LineBrush}" />
+                            <CheckBox Style="{StaticResource Toggle}" IsChecked="{Binding ShowWidget}">
+                                <StackPanel>
+                                    <TextBlock Text="Mostrar widget flutuante" />
+                                    <TextBlock Text="Relógio, Pomodoro, sons e ambiente ativo numa janelinha que você arrasta para onde quiser." Foreground="{DynamicResource MutedBrush}" FontSize="12" />
+                                </StackPanel>
+                            </CheckBox>
+                            <Separator Margin="0,14" Background="{DynamicResource LineBrush}" />
+                            <CheckBox Style="{StaticResource Toggle}" IsChecked="{Binding WidgetTopmost}">
+                                <TextBlock Text="Widget sempre por cima das outras janelas" />
+                            </CheckBox>
                         </StackPanel>
+                    </Border>
+
+                    <TextBlock Text="Backup do seu PC" Style="{StaticResource SectionTitle}" FontSize="17" Margin="0,28,0,12" />
+                    <Border Style="{StaticResource Card}">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Border Width="180" Height="102" CornerRadius="10" Margin="0,0,18,0" VerticalAlignment="Top" Background="{Binding OriginalAccent}"
+                                    BorderBrush="{DynamicResource LineBrush}" BorderThickness="1">
+                                <Border CornerRadius="9">
+                                    <Border.Background>
+                                        <ImageBrush ImageSource="{Binding OriginalWallpaper}" Stretch="UniformToFill" />
+                                    </Border.Background>
+                                </Border>
+                            </Border>
+                            <StackPanel Grid.Column="1">
+                                <TextBlock Text="{Binding BaselineInfo}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                <ItemsControl ItemsSource="{Binding BackupItems}" Margin="0,8,0,12">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate><TextBlock Text="{Binding StringFormat='• {0}'}" Foreground="{DynamicResource MutedBrush}" FontSize="12" TextWrapping="Wrap" Margin="0,2" /></DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                                <WrapPanel>
+                                    <Button Style="{StaticResource PrimaryButton}" Content="Voltar ao padrão do meu PC" Command="{Binding RestoreCommand}" Margin="0,0,8,0" />
+                                    <Button Style="{StaticResource GhostButton}" Content="Abrir pasta do backup" Command="{Binding OpenBackupCommand}" />
+                                </WrapPanel>
+                            </StackPanel>
+                        </Grid>
                     </Border>
 
                     <TextBlock Text="Pastas" Style="{StaticResource SectionTitle}" FontSize="17" Margin="0,28,0,12" />
@@ -336,10 +463,11 @@
                                 • Papel de parede de todos os monitores (API oficial IDesktopWallpaper).<LineBreak />
                                 • Modo claro/escuro dos aplicativos e do sistema.<LineBreak />
                                 • Cor de destaque, cor em Iniciar/barra de tarefas e nas barras de título, transparência.<LineBreak />
+                                • Office, Chrome, Edge e VS Code (veja a tela Aplicativos) e as notificações durante o modo foco.<LineBreak />
                                 <LineBreak />
                                 Tudo é gravado apenas no seu perfil (HKEY_CURRENT_USER), sem administrador e sem tocar em arquivos do Windows.
                                 Antes da primeira mudança, o estado original é salvo; "Restaurar Windows original" devolve exatamente esses valores.
-                                Sons, widgets, Pomodoro e integrações com Office e navegadores chegam nas próximas fases.
+                                Sons, Pomodoro e estatísticas funcionam 100% offline e nada sai do seu computador.
                             </TextBlock>
                         </StackPanel>
                     </Border>

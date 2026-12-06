@@ -15,7 +15,7 @@ namespace Atmosphere.Data;
 /// </summary>
 public sealed class SqliteStateStore : IStateStore
 {
-    private const int CurrentSchema = 1;
+    private const int CurrentSchema = 2;
     private readonly string _connectionString;
     private static readonly JsonSerializerOptions Json = new() { WriteIndented = false };
 
@@ -62,6 +62,22 @@ public sealed class SqliteStateStore : IStateStore
                 );
                 CREATE INDEX IF NOT EXISTS ix_change_log_at ON change_log(at);
                 PRAGMA user_version = 1;
+                """);
+            tx.Commit();
+        }
+        if (version < 2)
+        {
+            using var tx = c.BeginTransaction();
+            Exec(c, tx, """
+                CREATE TABLE IF NOT EXISTS focus_sessions (
+                    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+                    started_at TEXT NOT NULL,
+                    seconds    INTEGER NOT NULL,
+                    completed  INTEGER NOT NULL,
+                    theme_id   TEXT
+                );
+                CREATE INDEX IF NOT EXISTS ix_focus_started ON focus_sessions(started_at);
+                PRAGMA user_version = 2;
                 """);
             tx.Commit();
         }
@@ -157,6 +173,38 @@ public sealed class SqliteStateStore : IStateStore
                 Message = r.GetString(6),
             });
         }
+        return list;
+    }
+
+    public void LogFocusSession(FocusSession f)
+    {
+        using var c = Open();
+        using var cmd = c.CreateCommand();
+        cmd.CommandText = "INSERT INTO focus_sessions (started_at, seconds, completed, theme_id) VALUES ($at, $s, $c, $t);";
+        cmd.Parameters.AddWithValue("$at", f.StartedAt.ToUniversalTime().ToString("O", CultureInfo.InvariantCulture));
+        cmd.Parameters.AddWithValue("$s", f.Seconds);
+        cmd.Parameters.AddWithValue("$c", f.Completed ? 1 : 0);
+        cmd.Parameters.AddWithValue("$t", (object?)f.ThemeId ?? DBNull.Value);
+        cmd.ExecuteNonQuery();
+    }
+
+    public IReadOnlyList<FocusSession> GetFocusSessions(DateTimeOffset since)
+    {
+        using var c = Open();
+        using var cmd = c.CreateCommand();
+        cmd.CommandText = "SELECT id, started_at, seconds, completed, theme_id FROM focus_sessions WHERE started_at >= $since ORDER BY started_at;";
+        cmd.Parameters.AddWithValue("$since", since.ToUniversalTime().ToString("O", CultureInfo.InvariantCulture));
+        using var r = cmd.ExecuteReader();
+        var list = new List<FocusSession>();
+        while (r.Read())
+            list.Add(new FocusSession
+            {
+                Id = r.GetInt64(0),
+                StartedAt = DateTimeOffset.Parse(r.GetString(1), CultureInfo.InvariantCulture),
+                Seconds = r.GetInt32(2),
+                Completed = r.GetInt64(3) == 1,
+                ThemeId = r.IsDBNull(4) ? null : r.GetString(4),
+            });
         return list;
     }
 

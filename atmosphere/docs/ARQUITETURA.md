@@ -17,14 +17,14 @@ recebe uma alternativa, como mostra a tabela.
 | Transparência | Sim | HKCU `EnableTransparency` | 1 ✅ |
 | Backup e restauração | Sim | Snapshot no SQLite + cópia dos arquivos de papel de parede | 1 ✅ |
 | Bandeja, iniciar com o Windows | Sim | `NotifyIcon` + chave `Run` do usuário | 1 ✅ |
-| Sons ambientes, música, mixer | Sim | NAudio (WASAPI), um canal por fonte | 2 |
-| Silenciar durante chamadas | Parcial | Detectar sessões de áudio de captura ativas (Teams, Zoom, Discord) via WASAPI | 2 |
-| Widgets, relógio, Pomodoro, tarefas | Sim | Janelas WPF próprias, sem borda e fixadas na área de trabalho | 2 |
+| Sons ambientes, música, mixer | Sim | Sons sintetizados em tempo real (C#) + NAudio para tocar e para arquivos do usuário | 2 ✅ |
+| Silenciar durante chamadas | Parcial | Sessões de áudio de captura ativas (Core Audio) → abaixa o mixer | 2 ✅ |
+| Widgets, relógio, Pomodoro, tarefas | Sim | Pomodoro + estatísticas na tela Foco; widget flutuante WPF | 2 ✅ |
 | Sons do sistema (notificação etc.) | Sim | Esquema de sons em `HKCU\AppEvents\Schemes` (com backup) | 2 |
 | Tela de bloqueio | Parcial | `UserProfilePersonalizationSettings` (WinRT). Bloqueado por política em contas corporativas | 4 |
-| Office (Word etc.) | Parcial | Tema do Office (Colorido/Cinza escuro/Preto/Branco) por chave HKCU `UI Theme`. Não há cores livres | 3 |
-| Chrome / Edge | Parcial | Tema gerado como extensão (manifest `theme`) carregada pelo usuário; fundo da nova aba via extensão | 3 |
-| VS Code | Sim | `settings.json` do usuário (`workbench.colorTheme`, com backup) | 3 |
+| Office (Word etc.) | Parcial | Tema do Office (Colorido/Cinza escuro/Preto/Branco/Sistema) por `UI Theme` + cópia sincronizada da conta. Não há cores livres | 2 ✅ |
+| Chrome / Edge | Parcial | Tema gerado no formato oficial `theme` (cores + imagem da nova aba), instalado uma vez pelo usuário; atualizado a cada troca | 2 ✅ |
+| VS Code | Sim | `settings.json` do usuário (`workbench.colorTheme`), editor JSONC que preserva comentários | 2 ✅ |
 | Discord / Spotify | Não oficialmente | Sem API de tema. Clientes modificados violam os termos de uso. **Não será feito** | — |
 | Explorador de Arquivos | Parcial | Segue modo escuro e cor de destaque. Não há API para cores próprias | 1 (indireto) |
 | Barra de tarefas | Parcial | Cor de destaque, transparência, alinhamento. Skins exigem ferramentas de terceiros (Windhawk etc.) que injetam código no Explorer: fora do escopo por segurança | — |
@@ -133,6 +133,28 @@ Dados do usuário: %LOCALAPPDATA%\Atmosphere\
 | Fase | Entrega funcional | Status |
 |---|---|---|
 | **1 — Fundação** | App com interface, bandeja, 4 temas, aplicar/restaurar papel de parede, modo e cores, SQLite, histórico, iniciar com Windows | **Entregue (v0.1.0)** |
-| 2 — Ambientação | Motor de áudio (NAudio) com mixer por canal, sons e música por tema, mudo em chamadas, widgets de relógio/Pomodoro/tarefas, sons do sistema, áudio dos 4 temas | Próxima |
+| **2 — Ambientação + integrações** | Sons e mixer, silenciar em chamadas, Office/Chrome/Edge/VS Code, Pomodoro, modo foco, estatísticas, widget | **Entregue (v0.2.0)** |
+| ~~2 — Ambientação~~ | Motor de áudio (NAudio) com mixer por canal, sons e música por tema, mudo em chamadas, widgets de relógio/Pomodoro/tarefas, sons do sistema, áudio dos 4 temas | Próxima |
 | 3 — Integrações | Office (tema da UI), Chrome/Edge (extensão de tema gerada), VS Code, perfis contextuais (Estudar, Programar, Descansar, Jogar) | |
 | 4 — Expansão | Papel de parede animado, tela de bloqueio, importar/exportar `.atmosphere` (zip), troca por horário, plugins | |
+
+## 8. Backup e restauração (v0.2)
+
+O backup do "Windows original" agora inclui:
+
+| Item | Como é guardado |
+|---|---|
+| Papel de parede | **Cópia do arquivo de imagem** de cada monitor em `%LOCALAPPDATA%\Atmosphere\Backup` + posição e cor de fundo. Na restauração usa o arquivo original se ainda for idêntico; senão, a cópia |
+| Modo, cor de destaque, transparência | Cada valor de registro exatamente como estava (inclusive "não existia") |
+| Office / VS Code / navegadores | Backup próprio de cada integração, feito antes da primeira alteração naquele app |
+| Notificações (modo foco) | Valor original guardado no início do foco e devolvido na pausa, ao encerrar, ao sair do app ou na próxima abertura (se o app tiver sido fechado à força) |
+
+Sons e Pomodoro não alteram o sistema.
+
+## 9. Sons sintetizados
+
+`Atmosphere.Core/Audio` gera cada som por síntese (ruído filtrado, eventos aleatórios, osciladores):
+chuva = leito de ruído rosa + milhares de gotas com timbres diferentes; mar = ondas com envelope de
+subida/quebra/escoamento em duas faixas estéreo; tempestade = chuva forte + vento + trovões com vários
+"rolos"; lareira = chama grave + estalos em rajadas; etc. Vantagens: nenhum direito autoral, nenhum
+arquivo grande, não repete, ~1–3% de CPU por som. `tools/SoundPreview` grava os sons em WAV para ouvir.

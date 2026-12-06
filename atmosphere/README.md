@@ -4,11 +4,27 @@ Camada de ambientação para o Windows 11. Você escolhe um ambiente e o Atmosph
 parede, modo claro/escuro, cor de destaque e transparência. Ele guarda o estado original e pode
 desfazer tudo com um clique.
 
-**Versão atual: 0.1.0, Fase 1 (Fundação).** Arquitetura, limitações e próximas fases estão em
+**Versão atual: 0.2.0 (sons, aplicativos, foco).** Arquitetura, limitações e próximas fases estão em
 [docs/ARQUITETURA.md](docs/ARQUITETURA.md). O formato de tema está em
 [docs/FORMATO-DE-TEMA.md](docs/FORMATO-DE-TEMA.md).
 
-## O que funciona nesta fase
+## Novidades da v0.2
+
+- **Sons ambientes** gerados em tempo real (sem arquivos, sem internet, nunca repetem): Chuva, Chuva no telhado,
+  Tempestade (com trovões), Mar, Riacho, Vento, Floresta, Lareira, Nave espacial e Ruído marrom.
+- **Mixer**: ligue vários sons ao mesmo tempo, com volume separado e volume geral. Adicione seus próprios MP3/WAV.
+  Cada ambiente liga seus sons automaticamente (opcional).
+- **Silenciar em chamadas**: os sons abaixam sozinhos quando algum app usa o microfone (Teams, Zoom, Meet, Discord).
+- **Aplicativos**: o ambiente também muda o tema do **Office** (Word, Excel, PowerPoint, Outlook), do **VS Code**
+  e gera um tema para **Chrome e Edge** (cores + papel de parede na nova aba; instalação única pela tela Aplicativos).
+- **Pomodoro** com fases de foco/pausa, sino, troca automática de ambiente entre foco e pausa e opção de pausar os sons.
+- **Modo foco**: desliga os pop-ups de notificação do Windows durante o foco e religa depois.
+- **Estatísticas**: minutos de foco hoje, na semana, dias seguidos e gráfico dos últimos 7 dias.
+- **Widget flutuante** com relógio, Pomodoro, sons e ambiente ativo.
+- **Backup do seu PC** em Configurações: mostra o que está guardado (cópia da imagem do papel de parede original,
+  modo, cor de destaque, aplicativos) e o botão **Voltar ao padrão do meu PC**.
+
+## O que já existia (v0.1)
 
 - Interface com prévia grande do ambiente, galeria de temas, relógio, ambiente ativo e status de cada personalização.
 - A interface muda de cores junto com o tema selecionado, com transição suave.
@@ -41,7 +57,7 @@ Visual Studio 2022 (carga ".NET desktop") ou VS Code com C# Dev Kit são opciona
 ```powershell
 cd Atmosphere
 dotnet build                       # compila tudo
-dotnet test                        # 28 testes automatizados
+dotnet test                        # 48 testes automatizados
 dotnet run --project src/Atmosphere.App
 ```
 
@@ -79,6 +95,21 @@ Faça antes um print de **Configurações → Personalização → Cores** e da 
     `minha-biblioteca`, `name` e `accentColor`, e clique em *Recarregar*.
 11. **Tema inválido.** Coloque uma vírgula a mais fora do lugar ou um `accentColor` como `"azul"`.
     O app avisa qual tema e o motivo, e os outros continuam funcionando.
+
+### Testes da v0.2
+
+12. **Sons.** Na tela *Sons*, ligue *Mar* e *Tempestade*, mexa nos volumes, pause e toque de novo.
+13. **Ambiente com sons.** Aplique *Cozy Cabana*: devem tocar chuva no telhado, lareira e vento.
+14. **Chamada.** Com sons tocando, entre numa chamada (ou abra o Gravador de Voz). Os sons abaixam e voltam ao sair.
+15. **Office.** Aplique *Dark Academia* e reabra o Word: tema Preto. *Nature Zen*: Branco.
+16. **VS Code.** Com o VS Code aberto, aplique *Sci-Fi*: o tema muda na hora para "Abyss".
+17. **Chrome/Edge.** Em *Aplicativos → Instalar no Chrome*, siga os passos, reinicie o navegador e veja as cores e a nova aba.
+18. **Pomodoro.** Em *Foco*, defina 1 minuto de foco e 1 de pausa, escolha ambientes diferentes para foco e pausa e comece.
+    Ao fim do minuto: sino, troca de ambiente, e o minuto aparece nas estatísticas.
+19. **Modo foco.** Durante o foco, notificações não aparecem; na pausa voltam.
+20. **Widget.** Em *Configurações*, ligue o widget, arraste para um canto, feche e abra o app: ele volta no mesmo lugar.
+21. **Voltar ao padrão.** Em *Configurações → Backup do seu PC*, confira a miniatura do seu papel de parede original e
+    clique em *Voltar ao padrão do meu PC*: Windows, Office e VS Code voltam a ser como eram.
 
 Se algo falhar, o motivo aparece no status e no Histórico. Erros técnicos ficam em
 `%LOCALAPPDATA%\Atmosphere\Logs\atmosphere.log`.

@@ -27,6 +27,9 @@ public sealed class TrayIcon : IDisposable
         _icon.DoubleClick += (_, _) => _showWindow();
         _icon.MouseClick += (_, e) => { if (e.Button == WinForms.MouseButtons.Left) _showWindow(); };
         _vm.ThemesChanged += (_, _) => Rebuild();
+        _vm.Mixer.StateChanged += (_, _) => Rebuild();
+        _vm.WidgetToggled += (_, _) => Rebuild();
+        _icon.ContextMenuStrip!.Opening += (_, _) => Rebuild(); // estado do Pomodoro sempre atual
         Rebuild();
     }
 
@@ -54,6 +57,10 @@ public sealed class TrayIcon : IDisposable
             menu.Items.Add(item);
         }
 
+        menu.Items.Add(new WinForms.ToolStripSeparator());
+        menu.Items.Add(new WinForms.ToolStripMenuItem(_vm.Mixer.PlayLabel, null, (_, _) => _vm.Mixer.IsPlaying = !_vm.Mixer.IsPlaying));
+        menu.Items.Add(new WinForms.ToolStripMenuItem(_vm.Focus.IsActive ? $"Pomodoro: {_vm.Focus.StartPauseLabel}" : "Começar foco (Pomodoro)", null, (_, _) => _vm.Focus.StartPause()));
+        menu.Items.Add(new WinForms.ToolStripMenuItem(_vm.ShowWidget ? "Esconder widget" : "Mostrar widget", null, (_, _) => _vm.ShowWidget = !_vm.ShowWidget));
         menu.Items.Add(new WinForms.ToolStripSeparator());
         menu.Items.Add(new WinForms.ToolStripMenuItem("Restaurar Windows original", null, async (_, _) => await _vm.RestoreAsync())
         {

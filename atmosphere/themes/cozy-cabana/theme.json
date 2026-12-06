@@ -5,7 +5,12 @@
   "description": "Cabana iluminada no meio da floresta de outono, com chuva fina. Quente e confortável.",
   "version": "1.0.0",
   "author": "Atmosphere",
-  "tags": ["descansar", "outono", "chuva", "quente"],
+  "tags": [
+    "descansar",
+    "outono",
+    "chuva",
+    "quente"
+  ],
   "palette": {
     "background": "#1C140D",
     "surface": "#2A1E15",
@@ -13,9 +18,17 @@
     "accent": "#E8954A",
     "text": "#F5E8D8",
     "textMuted": "#C2A88E",
-    "extra": ["#3E4A2C", "#C07A44", "#FFC06A"]
+    "extra": [
+      "#3E4A2C",
+      "#C07A44",
+      "#FFC06A"
+    ]
   },
-  "wallpaper": { "file": "wallpaper.jpg", "fit": "fill", "backgroundColor": "#1C140D" },
+  "wallpaper": {
+    "file": "wallpaper.jpg",
+    "fit": "fill",
+    "backgroundColor": "#1C140D"
+  },
   "windows": {
     "mode": "dark",
     "accentColor": "#C0703A",
@@ -25,10 +38,35 @@
   },
   "audio": {
     "ambience": [
-      { "id": "rain-roof", "label": "Chuva no telhado", "file": "sounds/rain-roof.ogg", "volume": 0.5 },
-      { "id": "forest-wind", "label": "Vento na floresta", "file": "sounds/forest-wind.ogg", "volume": 0.3 }
+      {
+        "sound": "rain-roof",
+        "volume": 0.5
+      },
+      {
+        "sound": "fire",
+        "volume": 0.35
+      },
+      {
+        "sound": "wind",
+        "volume": 0.15
+      }
     ]
   },
-  "widgets": { "clock": true, "pomodoro": true, "tasks": true, "style": "warm" },
-  "apps": { "office": { "theme": "darkGray" }, "browsers": { "colorScheme": "dark", "themeColor": "#7A4A2C" } }
+  "widgets": {
+    "clock": true,
+    "pomodoro": true,
+    "tasks": true,
+    "style": "warm"
+  },
+  "apps": {
+    "office": {
+      "theme": "darkGray"
+    },
+    "browsers": {
+      "enabled": true
+    },
+    "vscode": {
+      "colorTheme": "Monokai Dimmed"
+    }
+  }
 }

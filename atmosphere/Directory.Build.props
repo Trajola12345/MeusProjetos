@@ -5,7 +5,7 @@
     <LangVersion>latest</LangVersion>
     <!-- Permite compilar os projetos Windows também em Linux/macOS (CI). Executar continua exigindo Windows. -->
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
-    <Version>0.1.0</Version>
+    <Version>0.2.0</Version>
     <Company>Atmosphere</Company>
     <Product>Atmosphere</Product>
   </PropertyGroup>

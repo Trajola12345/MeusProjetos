@@ -62,3 +62,18 @@ public sealed class FakeSystem : IWallpaperService, IAppearanceService
         Transparency = bool.Parse(s.Values.Single(v => v.Name == "Transparency").Data!);
     }
 }
+
+public sealed class FakeIntegration : Atmosphere.Core.Abstractions.IAppIntegration
+{
+    public string Value = "original";
+    public bool Installed = true;
+    public int Captures;
+    public string Id => "fake";
+    public string Name => "App Falso";
+    public string Description => "";
+    public Atmosphere.Core.Abstractions.IntegrationDetection Detect() => new(Installed, "");
+    public bool AppliesTo(ThemePackage theme) => true;
+    public string Capture() { Captures++; return Value; }
+    public (ComponentStatus Status, string Message) Apply(ThemePackage theme) { Value = theme.Id; return (ComponentStatus.Applied, "ok"); }
+    public void Restore(string snapshot) => Value = snapshot;
+}

@@ -38,3 +38,24 @@ public sealed class InverseBoolToVisibilityConverter : IValueConverter
 
     public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) => Binding.DoNothing;
 }
+
+/// <summary>Largura da parte preenchida do slider: valor / máximo × largura.</summary>
+public sealed class SliderFillConverter : IMultiValueConverter
+{
+    public object Convert(object[] values, Type targetType, object? parameter, CultureInfo culture)
+    {
+        if (values.Length < 3 || values[0] is not double v || values[1] is not double max || values[2] is not double w || max <= 0) return 0.0;
+        return Math.Max(0, Math.Min(w, w * v / max));
+    }
+
+    public object[] ConvertBack(object value, Type[] targetTypes, object? parameter, CultureInfo culture) => throw new NotSupportedException();
+}
+
+/// <summary>Converte progresso 0–1 em largura, usando a largura do elemento informada no parâmetro.</summary>
+public sealed class ProgressWidthConverter : IValueConverter
+{
+    public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture) =>
+        value is double p && double.TryParse(parameter?.ToString(), NumberStyles.Float, CultureInfo.InvariantCulture, out var w) ? Math.Clamp(p, 0, 1) * w : 0.0;
+
+    public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) => Binding.DoNothing;
+}

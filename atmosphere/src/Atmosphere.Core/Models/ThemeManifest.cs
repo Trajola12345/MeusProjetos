@@ -19,6 +19,8 @@ public sealed class ThemeManifest
     public ThemePalette Palette { get; set; } = new();
     public WallpaperSpec? Wallpaper { get; set; }
     public WindowsAppearanceSpec? Windows { get; set; }
+    public ThemeAudioSpec? Audio { get; set; }
+    public ThemeAppsSpec? Apps { get; set; }
 
     [JsonExtensionData]
     public Dictionary<string, JsonElement>? Extensions { get; set; }
@@ -64,4 +66,47 @@ public sealed class WindowsAppearanceSpec
 
     /// <summary>Efeitos de transparência. Nulo = não alterar.</summary>
     public bool? Transparency { get; set; }
+}
+
+/// <summary>Sons ambientes que o tema liga no mixer.</summary>
+public sealed class ThemeAudioSpec
+{
+    public List<AmbienceSpec> Ambience { get; set; } = new();
+}
+
+public sealed class AmbienceSpec
+{
+    /// <summary>Id de um som incluído (rain, sea, storm, fire...). Use este OU file.</summary>
+    public string? Sound { get; set; }
+    /// <summary>Arquivo de áudio próprio do tema (.wav, .mp3), relativo à pasta do tema.</summary>
+    public string? File { get; set; }
+    public string? Label { get; set; }
+    /// <summary>0 a 1.</summary>
+    public double Volume { get; set; } = 0.5;
+}
+
+/// <summary>Preferências para aplicativos compatíveis.</summary>
+public sealed class ThemeAppsSpec
+{
+    public OfficeSpec? Office { get; set; }
+    public BrowserSpec? Browsers { get; set; }
+    public VsCodeSpec? Vscode { get; set; }
+}
+
+public sealed class OfficeSpec
+{
+    /// <summary>colorful | darkGray | black | white | system</summary>
+    public string Theme { get; set; } = "system";
+}
+
+public sealed class BrowserSpec
+{
+    /// <summary>Gera o tema do Chrome/Edge a partir da paleta e do papel de parede.</summary>
+    public bool Enabled { get; set; } = true;
+}
+
+public sealed class VsCodeSpec
+{
+    /// <summary>Nome exato de um tema de cores do VS Code (ex.: "Kimbie Dark", "Quiet Light").</summary>
+    public string? ColorTheme { get; set; }
 }

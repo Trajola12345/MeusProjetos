@@ -40,10 +40,22 @@ Se o seu tema tiver o mesmo `id` de um tema incluído, o seu é usado no lugar d
     "transparency": true              // opcional
   },
 
-  // Seções reservadas para as próximas fases. Já podem existir: são preservadas e ignoradas na Fase 1.
-  "audio":   { "ambience": [ { "id": "chuva", "label": "Chuva", "file": "sounds/chuva.ogg", "volume": 0.5 } ] },
-  "widgets": { "clock": true, "pomodoro": true },
-  "apps":    { "office": { "theme": "black" }, "browsers": { "colorScheme": "dark" } }
+  "audio": {
+    "ambience": [
+      { "sound": "rain", "volume": 0.5 },                  // som incluído: rain, rain-roof, storm, sea, stream,
+                                                           // wind, forest, fire, ship, brown-noise
+      { "file": "sons/cafe.mp3", "label": "Café", "volume": 0.3 }  // ou arquivo do tema (.mp3 .wav .wma .m4a)
+    ]
+  },
+
+  "apps": {
+    "office":   { "theme": "black" },          // colorful | darkGray | black | white | system
+    "browsers": { "enabled": true },           // gera o tema do Chrome/Edge a partir da paleta e do papel de parede
+    "vscode":   { "colorTheme": "Kimbie Dark" } // nome exato de um tema instalado no VS Code
+  },
+
+  // Seções desconhecidas são preservadas (para versões futuras).
+  "widgets": { "clock": true, "pomodoro": true }
 }
 ```
 
