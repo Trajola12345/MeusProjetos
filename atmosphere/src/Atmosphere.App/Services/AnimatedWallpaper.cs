@@ -19,13 +19,14 @@ namespace Atmosphere.App.Services;
 /// </summary>
 public sealed class AnimatedWallpaper : IDisposable
 {
-    private Window? _window;
+    private HwndSource? _source;
     private ParticleLayer? _layer;
     private DesktopLayer.Host? _host;
     private readonly DispatcherTimer _frame = new(DispatcherPriority.Render) { Interval = TimeSpan.FromMilliseconds(33) };
     private readonly DispatcherTimer _watch = new() { Interval = TimeSpan.FromSeconds(1) };
     private DateTime _last = DateTime.UtcNow;
     private string? _themeId;
+    private int _checks;
 
     public AnimatedWallpaper()
     {
@@ -35,7 +36,7 @@ public sealed class AnimatedWallpaper : IDisposable
     }
 
     public bool PauseOnBattery { get; set; } = true;
-    public bool IsRunning => _window != null;
+    public bool IsRunning => _source != null;
     public bool IsPaused { get; private set; }
 
     /// <summary>Mostra a animação do tema (ou fecha, se o tema não tiver animação).</summary>
@@ -43,11 +44,11 @@ public sealed class AnimatedWallpaper : IDisposable
     {
         var anim = theme == null ? ThemeAnimation.Off : ThemeAnimation.From(theme.Manifest);
         if (theme?.WallpaperPath == null || anim.Effect == WallpaperEffect.None) { Stop(); return; }
-        if (_themeId == theme.Id && _window != null) return;
+        if (_themeId == theme.Id && _source != null) return;
         Stop();
         try
         {
-            _host = DesktopLayer.Find();
+            _host = DesktopLayer.Find(m => Log.Write("Papel de parede animado: " + m));
             if (_host == null) { Log.Write("Papel de parede animado: camada da área de trabalho não encontrada."); return; }
             _themeId = theme.Id;
             Build(theme, anim);
@@ -62,9 +63,9 @@ public sealed class AnimatedWallpaper : IDisposable
     public void Stop()
     {
         _frame.Stop(); _watch.Stop();
-        var hadWindow = _window != null;
-        _window?.Close();
-        _window = null; _layer = null; _themeId = null;
+        var hadWindow = _source != null;
+        try { _source?.Dispose(); } catch (Exception ex) { Log.Write("Papel de parede animado: ao fechar", ex); }
+        _source = null; _layer = null; _themeId = null;
         if (hadWindow) DesktopLayer.Refresh(_host);
         _host = null;
     }
@@ -73,26 +74,9 @@ public sealed class AnimatedWallpaper : IDisposable
     {
         var (vx, vy, vw, vh) = DesktopLayer.VirtualScreen();
         var image = LoadImage(theme.WallpaperPath!);
-        var canvas = new Canvas { Background = Brushes.Black, ClipToBounds = true };
-        // pixels físicos -> unidades WPF (escala do monitor principal); tudo definido ANTES de mostrar a janela,
-        // para o WPF não reposicioná-la depois que ela vira filha da área de trabalho.
-        double sx, sy;
+        double sx, sy; // pixels físicos -> unidades WPF (escala do monitor principal)
         using (var g = System.Drawing.Graphics.FromHwnd(IntPtr.Zero)) { sx = g.DpiX / 96.0; sy = g.DpiY / 96.0; }
-        canvas.Width = vw / sx; canvas.Height = vh / sy;
-        var window = new Window
-        {
-            WindowStyle = WindowStyle.None, ResizeMode = ResizeMode.NoResize, ShowInTaskbar = false, ShowActivated = false,
-            Focusable = false, Background = Brushes.Black, Content = canvas, Title = "Atmosphere wallpaper",
-            WindowStartupLocation = WindowStartupLocation.Manual, Left = 0, Top = 0, Width = canvas.Width, Height = canvas.Height,
-        };
-        var attached = false;
-        window.SourceInitialized += (_, _) =>
-        {
-            var hwnd = new WindowInteropHelper(window).Handle;
-            attached = _host != null && DesktopLayer.Attach(hwnd, _host);
-        };
-        window.Show();
-        if (!attached) { Log.Write("Papel de parede animado: não consegui anexar à área de trabalho."); window.Close(); return; }
+        var canvas = new Canvas { Background = Brushes.Black, ClipToBounds = true, Width = vw / sx, Height = vh / sy };
 
         var areas = new List<Rect>();
         foreach (var s in WinForms.Screen.AllScreens)
@@ -105,7 +89,23 @@ public sealed class AnimatedWallpaper : IDisposable
         }
         _layer = new ParticleLayer(anim, areas) { Width = canvas.Width, Height = canvas.Height, IsHitTestVisible = false };
         canvas.Children.Add(_layer);
-        _window = window;
+
+        // Janela "crua" (HwndSource), não um Window do WPF: o Window reaplica os próprios estilos e desfaria o
+        // WS_CHILD/WS_EX_LAYERED de que o Windows 11 24H2 precisa. Criada invisível; o DesktopLayer mostra.
+        var p = new HwndSourceParameters("AtmosphereAnimatedWallpaper", vw, vh)
+        {
+            WindowStyle = unchecked((int)0x80000000), // WS_POPUP, sem WS_VISIBLE
+            ExtendedWindowStyle = 0x80 | 0x08000000,  // WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE
+            PositionX = 0, PositionY = 0,
+        };
+        var source = new HwndSource(p) { SizeToContent = SizeToContent.Manual };
+        source.CompositionTarget.BackgroundColor = Colors.Black;
+        source.RootVisual = canvas;
+        _source = source;
+
+        if (!DesktopLayer.Attach(source.Handle, _host!, m => Log.Write("Papel de parede animado: " + m)))
+            Log.Write("Papel de parede animado: a janela não ficou visível depois de anexada.");
+
         _last = DateTime.UtcNow;
         IsPaused = false;
         _frame.Start(); _watch.Start();
@@ -134,6 +134,15 @@ public sealed class AnimatedWallpaper : IDisposable
 
     private void CheckPause()
     {
+        // O Explorer pode ter reiniciado ou recriado o fundo: reanexa.
+        if (_source != null && _host != null && ++_checks % 5 == 0 && !DesktopLayer.Reassert(_source.Handle, _host))
+        {
+            Log.Write("Papel de parede animado: a área de trabalho mudou; reanexando.");
+            var id = _themeId;
+            Stop();
+            if (id != null) Show(ThemeLookup?.Invoke(id));
+            return;
+        }
         bool pause;
         try
         {
@@ -151,7 +160,7 @@ public sealed class AnimatedWallpaper : IDisposable
         // Resolução ou monitores mudaram: recria no novo tamanho.
         Application.Current?.Dispatcher.BeginInvoke(() =>
         {
-            if (_window == null || _themeId == null) return;
+            if (_source == null || _themeId == null) return;
             var id = _themeId;
             var theme = ThemeLookup?.Invoke(id);
             Stop();
